@@ -21,6 +21,7 @@ import { addRunProperties, recordWizardStep } from '../analytics/track.js'
 import { normalizeHostname } from '../api/subdomains.js'
 import { clearPendingSubdomainSetup, pendingSubdomainSetup } from './subdomain-setups.js'
 import { askResumeSubdomain, askSubdomainHostname, runSubdomainStep } from './subdomain-step.js'
+import { connectMcp } from './mcp.js'
 
 // Tools the agent may use. No Bash: the agent only edits code; the CLI runs package installs
 // itself (deterministic, no shell handed to the model). Read-only tools are auto-allowed; the
@@ -113,6 +114,8 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
   let audited = false
   // The use cases chosen up front, handed to every agent run so each step follows their skills.
   let chosen: UseCase[] = []
+  let mcpConnected = false
+  let mcpOffered = true
   const unfinished = opts.subdomain ? undefined : pendingSubdomainSetup(root)
   const subdomainStep = (hostname: string) => runSubdomainStep(root, hostname, applySubdomainStep, { yes: opts.yes })
   if (opts.subdomain) {
@@ -180,10 +183,17 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
     if (analysis.frontend || !analysis.backend) done.add('frontend')
     if (analysis.backend && usesServerSdk(analysis.backend)) done.add('server')
     if (analysis.frontend && usesConfiguredEndpoint(analysis.frontend)) done.add('proxy')
-    const next = await askNextStep(done, { afterAudit: audited, serverName: serverStepName(analysis, chosen) })
+    const next = await askNextStep(done, { afterAudit: audited, serverName: serverStepName(analysis, chosen), offerMcp: mcpOffered, testHint: !mcpConnected })
     audited = false
     recordWizardStep(next === 'proxy' ? 'subdomain' : next)
     if (next === 'stop') break
+    // Not an integration step: nothing to test afterwards, so the menu comes straight back.
+    mcpConnected = next === 'mcp'
+    if (next === 'mcp') {
+      mcpOffered = false
+      await connectMcp()
+      continue
+    }
     // `more` stays on offer: each pick is one remaining step, until the audit finds nothing left.
     if (next !== 'more') done.add(next)
     // The other half of the app may live in another repo: the backend for server-side
@@ -315,17 +325,19 @@ function stepActivity(step?: string): string {
 // `afterAudit`: the menu follows the progress report, not a step the user should test first.
 async function askNextStep(
   done: Set<NextStep | 'install'>,
-  { afterAudit = false, serverName = NEXT_STEPS.server.name }: { afterAudit?: boolean; serverName?: string } = {}
-): Promise<NextStep | 'stop'> {
+  opts: { afterAudit?: boolean; serverName?: string; offerMcp: boolean; testHint: boolean }
+): Promise<NextStep | 'mcp' | 'stop'> {
+  const { afterAudit = false, serverName = NEXT_STEPS.server.name } = opts
   const offered = (Object.keys(NEXT_STEPS) as NextStep[]).filter((s) => !done.has(s) && (s !== 'more' || done.has('server')))
-  if (!afterAudit) {
+  if (opts.testHint && !afterAudit) {
     log.line()
     log.info('Test this step now — start your dev server and check the result described above — then choose what to do next.')
   }
-  return select<NextStep | 'stop'>({
+  return select<NextStep | 'mcp' | 'stop'>({
     message: "What's next?",
     choices: [
       ...offered.map((s) => ({ name: s === 'server' ? serverName : NEXT_STEPS[s].name, value: s })),
+      ...(opts.offerMcp ? [{ name: 'Connect Fingerprint to your coding agent (MCP)', value: 'mcp' as const }] : []),
       { name: 'Stop here for now (run fingerprint again to continue later)', value: 'stop' },
     ],
   })
@@ -937,6 +949,8 @@ async function installPackages(analysis: RepoAnalysis, skills: SkillMeta[]): Pro
       log.info(`  To run them: in ${app.rel}, pnpm approve-builds, then ${bin} ${sub} ${pkgs.join(' ')}`)
     } else {
       failed = true
+      // The first failed install is the run's reported reason, with the tail of its output as the why.
+      markFailure('install_failed', `${bin} ${sub} ${pkgs.join(' ')} failed in ${app.rel}: ${result.output.trim().slice(-300)}`)
       log.warn(`Install failed in ${app.rel} — run manually: ${bin} ${sub} ${pkgs.join(' ')}`)
     }
   }

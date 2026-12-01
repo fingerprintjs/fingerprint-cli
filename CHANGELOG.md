@@ -1,5 +1,17 @@
 # fingerprint
 
+## 0.2.11
+
+### Patch Changes
+
+- Offer to add Fingerprint's MCP server to Claude Code and Cursor from the `integrate` menu, with example prompts to try. ([3ffb0a8](https://github.com/fingerprintjs/fingerprint-cli/commit/3ffb0a853b6312cc80b11c994d26ace1210eb8f9))
+
+## 0.2.10
+
+### Patch Changes
+
+- `fingerprint integrate` signs you in through the browser when there's no session or it has expired, then carries on; `keys`, `subdomains` and `whoami` do the same when there's no session at all. JSON output and CI runs fail with the error instead. Before integrating, the CLI checks that the LLM gateway accepts the session token, so a token from another environment or one revoked server-side is caught before any keys are provisioned or files written; a gateway that can't check it fails the run rather than letting it proceed unverified. The bare `fingerprint` treats an expired session as signed out and goes straight to sign-in. Failed runs report why they failed: each sign-in failure has its own error code, the reported message carries the underlying cause, and `install_failed` names the install that broke with the package manager's output. ([0ead8f3](https://github.com/fingerprintjs/fingerprint-cli/commit/0ead8f368e36b79323dc4dc96c229e974d6931c1))
+
 ## 0.2.9
 
 ### Patch Changes
