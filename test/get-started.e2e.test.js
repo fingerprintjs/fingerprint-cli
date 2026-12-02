@@ -405,6 +405,50 @@ test('Enter on the default, "Basic installation", is the basic integration', asy
   assert.doesNotMatch(requests, /setting up Fingerprint for/)
 })
 
+// Basic up front is not final: once server-side verification is in place the menu offers the use
+// cases, and a tick brings the finished install in line with the pick, as for an existing repo.
+test('after a basic installation the menu offers a use case once the server step is done', async () => {
+  const home = makeHome()
+  seedAuth(home, api.url)
+  const repo = makeRepo()
+  const skillsDir = makeSkillsDir()
+  addUseCaseSkill(skillsDir, 'fingerprint-protect-action', [])
+  addUseCaseSkill(skillsDir, ATO.id, ATO.useCases)
+  const gw = await startGateway(join(repo, 'web', 'fingerprint.js'), '// integration\n')
+  const USE_CASE_ENTRY = /❯ (\x1b\[[0-9;]*m)*Set up for a specific use case/
+
+  const res = await runCli(['integrate'], {
+    home,
+    cwd: repo,
+    env: { FINGERPRINT_SKILLS_DIR: skillsDir, FINGERPRINT_GATEWAY_URL: gw.url },
+    respond: [
+      { when: /How should Fingerprint be set up in this repo\?/, send: '\n' }, // basic
+      { when: /Integrate Fingerprint into this repo/, send: 'y\n' },
+      { when: /What's next\?/, send: FIRST }, // server-side verification; no use-case entry yet
+      // Server done → the use case comes first: [use case, custom subdomain, remaining steps, MCP, stop].
+      { when: USE_CASE_ENTRY, send: '\n' },
+      // The setup question again, once the menu pick is on screen: tick Account Takeover.
+      { when: /Set up for a specific use case[\s\S]*How should Fingerprint be set up in this repo\?/, send: `${DOWN}${SPACE}\n` },
+      { when: /Applying the use cases[\s\S]*What's next\?/, send: STOP },
+    ],
+  })
+  const bodies = gw.bodies()
+  await gw.close()
+
+  assert.equal(res.status, 0, res.stderr)
+  const afterServer = res.stdout.slice(res.stdout.indexOf('Setting up server-side verification'))
+  assert.match(afterServer, /Set up for a specific use case \(account takeover, coupon abuse, \.\.\.\)/)
+  assert.match(afterServer, /Applying the use cases to the existing integration/)
+  assert.ok(
+    bodies.some((b) => /Apply the chosen use cases to the existing integration/.test(b) && /setting up Fingerprint for: Account Takeover/.test(b)),
+    'the agent is told to apply the use case to what is there'
+  )
+  assert.ok(readdirSync(join(repo, '.claude', 'skills')).includes('fingerprint-device-account-binding'))
+  // Once set up for it, the menu no longer offers the use case.
+  const afterAudit = res.stdout.slice(res.stdout.indexOf('Applying the use cases to the existing integration'))
+  assert.doesNotMatch(afterAudit, /Set up for a specific use case/)
+})
+
 test('a repo that already has Fingerprint applies the chosen use case to what is there before the menu', async () => {
   const home = makeHome()
   seedAuth(home, api.url)

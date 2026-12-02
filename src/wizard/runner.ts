@@ -116,6 +116,9 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
   let chosen: UseCase[] = []
   let mcpConnected = false
   let mcpOffered = true
+  // The other half of the app, when a step this run was pointed at another repo.
+  let backendRepo: string | undefined
+  let frontendRepo: string | undefined
   const unfinished = opts.subdomain ? undefined : pendingSubdomainSetup(root)
   const subdomainStep = (hostname: string) => runSubdomainStep(root, hostname, applySubdomainStep, { yes: opts.yes })
   if (opts.subdomain) {
@@ -183,7 +186,14 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
     if (analysis.frontend || !analysis.backend) done.add('frontend')
     if (analysis.backend && usesServerSdk(analysis.backend)) done.add('server')
     if (analysis.frontend && usesConfiguredEndpoint(analysis.frontend)) done.add('proxy')
-    const next = await askNextStep(done, { afterAudit: audited, serverName: serverStepName(analysis, chosen), offerMcp: mcpOffered, testHint: !mcpConnected })
+    const next = await askNextStep(done, {
+      afterAudit: audited,
+      serverName: serverStepName(analysis, chosen),
+      // Checked last: a direct subdomain run never needs the skills checkout.
+      offerUseCase: !chosen.length && done.has('server') && useCases().length > 0,
+      offerMcp: mcpOffered,
+      testHint: !mcpConnected,
+    })
     audited = false
     recordWizardStep(next === 'proxy' ? 'subdomain' : next)
     if (next === 'stop') break
@@ -201,6 +211,7 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
     if (next === 'server' && !analysis.backend) {
       const backend = await askBackendPath()
       if (backend) {
+        backendRepo = backend
         // A second chance for whoever picked no use case up front; a pick made then stands.
         if (!chosen.length) chosen = await askUseCases()
         // The frontend here landed in an earlier run: the server step gets it too, so the form it
@@ -212,7 +223,22 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
     }
     if (next === 'frontend') {
       const frontend = await askFrontendPath()
-      if (frontend) outcome = await provisionAndApply(frontend, { yes: true, step: NEXT_STEPS.frontend.step, useCases: chosen })
+      if (frontend) {
+        frontendRepo = frontend
+        outcome = await provisionAndApply(frontend, { yes: true, step: NEXT_STEPS.frontend.step, useCases: chosen })
+      }
+      continue
+    }
+    if (next === 'use_case') {
+      // Basic was chosen up front: the setup question comes back, and a tick brings the finished
+      // install in line with the use case. The audit runs where the server check lives, with the
+      // other half alongside as for the server step; "Basic installation" leaves things as they are.
+      chosen = await askUseCases()
+      if (chosen.length) {
+        outcome = backendRepo
+          ? await provisionAndApply(backendRepo, { yes: true, step: USE_CASE_AUDIT_STEP, useCases: chosen, frontend: analysis.frontend?.dir })
+          : await applyIntegration(root, { yes: true, step: USE_CASE_AUDIT_STEP, useCases: chosen, frontend: frontendRepo })
+      }
       continue
     }
     outcome =
@@ -271,8 +297,13 @@ function reportProgress({ analysis, installed, server, proxy }: IntegrationProgr
   log.info(`Remaining: ${remaining.join(', then ')}.`)
 }
 
+// A repo that already has Fingerprint, set up before the use case was chosen: make what is there
+// serve it, in whichever halves this repo has.
+const USE_CASE_AUDIT_STEP =
+  'Apply the chosen use cases to the existing integration: in the frontend, the action each use case names identifies on submit with its linkedId and tag and sends the event_id to the backend; in the backend, the gate and the use case\'s pattern logic run on that route. Add or edit what is missing; the install and server-side verification are otherwise done'
+
 // The steps the CLI can offer after one lands. `step` is what the agent is told to do.
-type NextStep = 'frontend' | 'server' | 'proxy' | 'more'
+type NextStep = 'frontend' | 'server' | 'use_case' | 'proxy' | 'more'
 const NEXT_STEPS: Record<NextStep, { name: string; step: string; activity: string }> = {
   frontend: {
     name: 'Bring in your frontend: install Fingerprint there so it sends the event ID to this backend',
@@ -283,6 +314,11 @@ const NEXT_STEPS: Record<NextStep, { name: string; step: string; activity: strin
     name: 'Set up server-side verification to protect your app with device-based signals',
     activity: 'Setting up server-side verification',
     step: 'Quick start step 2 — access detailed insights: verify the event server-side with the Server API',
+  },
+  use_case: {
+    name: 'Set up for a specific use case (account takeover, coupon abuse, ...)',
+    activity: 'Applying the use cases to the existing integration',
+    step: USE_CASE_AUDIT_STEP,
   },
   proxy: {
     name: 'Protect against ad blockers with a custom subdomain',
@@ -301,11 +337,6 @@ const NEXT_STEPS: Record<NextStep, { name: string; step: string; activity: strin
 const USE_CASE_FIRST_STEP =
   'Quick start steps 1 and 2 together — install Fingerprint in the frontend and verify the event server-side with the Server API, applying the use-case skill in both'
 
-// A repo that already has Fingerprint, set up before the use case was chosen: make what is there
-// serve it, in whichever halves this repo has.
-const USE_CASE_AUDIT_STEP =
-  'Apply the chosen use cases to the existing integration: in the frontend, the action each use case names identifies on submit with its linkedId and tag and sends the event_id to the backend; in the backend, the gate and the use case\'s pattern logic run on that route. Add or edit what is missing; the install and server-side verification are otherwise done'
-
 // What the server-side step is called in the menu: in a repo without a backend it lives in
 // another repo, and with a use case it is what completes the use case.
 function serverStepName(analysis: RepoAnalysis, chosen: UseCase[]): string {
@@ -315,7 +346,6 @@ function serverStepName(analysis: RepoAnalysis, chosen: UseCase[]): string {
 }
 
 function stepActivity(step?: string): string {
-  if (step === USE_CASE_AUDIT_STEP) return 'Applying the use cases to the existing integration'
   return Object.values(NEXT_STEPS).find((next) => next.step === step)?.activity ?? 'Setting up Fingerprint'
 }
 
@@ -323,12 +353,16 @@ function stepActivity(step?: string): string {
 // steps are offered by name; the remaining checklist (rules, tagging, request filtering) once
 // server-side verification is in place — the subdomain can be skipped, it must not block the rest.
 // `afterAudit`: the menu follows the progress report, not a step the user should test first.
+// `offerUseCase`: a basic installation can still be set up for a use case once server-side
+// verification, which it would change, is in place.
 async function askNextStep(
   done: Set<NextStep | 'install'>,
-  opts: { afterAudit?: boolean; serverName?: string; offerMcp: boolean; testHint: boolean }
+  opts: { afterAudit?: boolean; serverName?: string; offerUseCase: boolean; offerMcp: boolean; testHint: boolean }
 ): Promise<NextStep | 'mcp' | 'stop'> {
   const { afterAudit = false, serverName = NEXT_STEPS.server.name } = opts
-  const offered = (Object.keys(NEXT_STEPS) as NextStep[]).filter((s) => !done.has(s) && (s !== 'more' || done.has('server')))
+  const offered = (Object.keys(NEXT_STEPS) as NextStep[]).filter(
+    (s) => !done.has(s) && (s === 'more' ? done.has('server') : s === 'use_case' ? opts.offerUseCase : true)
+  )
   if (opts.testHint && !afterAudit) {
     log.line()
     log.info('Test this step now — start your dev server and check the result described above — then choose what to do next.')
