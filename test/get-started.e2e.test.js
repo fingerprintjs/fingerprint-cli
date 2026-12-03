@@ -476,6 +476,8 @@ test('Enter on a use case with nothing ticked picks that use case', async () => 
   await gw.close()
 
   assert.equal(res.status, 0, res.stderr)
+  // Moving the cursor there already shows it as the pick: basic unticked, Account Takeover ticked.
+  assert.match(res.stdout, / ◯ Basic installation\n[^\n]*\n❯(\x1b\[[0-9;]*m)*◉ (\x1b\[[0-9;]*m)*Account Takeover/)
   // The answered line (the question wraps at the terminal width, so match its tail).
   assert.match(res.stdout, /several\) Account Takeover/)
   assert.doesNotMatch(res.stdout, /Basic installation, Account Takeover/)

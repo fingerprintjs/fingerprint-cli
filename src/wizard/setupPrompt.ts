@@ -19,9 +19,10 @@ type Item<T> = (SetupChoice<T | null> & { checked: boolean }) | Separator
 // The setup question: a checkbox whose first entry, the basic installation, is exclusive with the
 // rest. Ticking a use case unticks it; unticking the last use case ticks it again; ticking it
 // clears the use cases. So the answer always reads as what will happen. Enter resolves to the ticked
-// use cases, empty for the basic installation; with nothing ticked yet, Enter on a use case picks
-// it, like the single-select questions around it, and space is for ticking several. (The stock
-// checkbox cannot change one entry for another, which is why this exists.)
+// use cases, empty for the basic installation. Until space is used, the tick follows the cursor and
+// Enter picks the highlighted entry, like the single-select questions around it; space is for
+// ticking several. (The stock checkbox cannot change one entry for another, which is why this
+// exists.)
 export const setupPrompt = createPrompt(<T,>(config: Config<T>, done: (value: T[]) => void) => {
   const theme = makeTheme({})
   const [status, setStatus] = useState<'idle' | 'done'>('idle')
@@ -34,15 +35,16 @@ export const setupPrompt = createPrompt(<T,>(config: Config<T>, done: (value: T[
   const [active, setActive] = useState(1)
   const isChoice = (item: Item<T>): item is Exclude<Item<T>, Separator> => !Separator.isSeparator(item)
 
+  // No use case ticked by space yet: the highlighted entry is the one that counts.
+  const following = !items.some((item) => isChoice(item) && item.value !== null && item.checked)
+  const isPicked = (item: Item<T>, i: number) => (following ? i === active : isChoice(item) && item.checked)
+
   useKeypress((key) => {
     if (isEnterKey(key)) {
-      const current = items[active]
-      const ticked = items.filter(isChoice).filter((i) => i.checked && i.value !== null)
-      // Nothing ticked and the cursor on a use case: that one is the answer, no space needed.
-      const picked = !ticked.length && current && isChoice(current) && current.value !== null ? [current] : ticked
-      if (picked !== ticked) setItems(items.map((item) => (isChoice(item) ? { ...item, checked: item === current } : item)))
+      const picked = items.filter((item, i): item is Exclude<Item<T>, Separator> => isChoice(item) && isPicked(item, i))
+      setItems(items.map((item, i) => (isChoice(item) ? { ...item, checked: isPicked(item, i) } : item)))
       setStatus('done')
-      done(picked.map((i) => i.value as T))
+      done(picked.filter((i) => i.value !== null).map((i) => i.value as T))
     } else if (isUpKey(key) || isDownKey(key)) {
       const offset = isUpKey(key) ? -1 : 1
       let next = active
@@ -76,10 +78,10 @@ export const setupPrompt = createPrompt(<T,>(config: Config<T>, done: (value: T[
     active,
     pageSize: 12,
     loop: false,
-    renderItem({ item, isActive }) {
+    renderItem({ item, index, isActive }) {
       if (Separator.isSeparator(item)) return ` ${item.separator}`
       if (isActive) description = item.description
-      const box = item.checked ? styleText('green', figures.circleFilled) : figures.circle
+      const box = isPicked(item, index) ? styleText('green', figures.circleFilled) : figures.circle
       const line = `${isActive ? figures.pointer : ' '}${box} ${item.name}`
       return isActive ? theme.style.highlight(line) : line
     },
