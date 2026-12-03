@@ -386,7 +386,7 @@ async function askUseCases(): Promise<UseCase[]> {
   // One question: the basic installation first and ticked by default, the use cases under it;
   // ticking a use case unticks it (see setupPrompt).
   const chosen = await setupPrompt<UseCase>({
-    message: 'How should Fingerprint be set up in this repo? (Enter to pick one, space to tick several)',
+    message: 'How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm)',
     basic: { name: 'Basic installation', value: null, description: 'Identification and server-side verification; use cases can be added later.' },
     choices: [...new Set(all.map((u) => u.group))].flatMap((group) => [
       new Separator(`── ${group} ──`),
