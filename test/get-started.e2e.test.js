@@ -342,7 +342,7 @@ test('a backend-only repo is offered its frontend first, so the backend gets an 
   await gw.close()
 
   assert.equal(res.status, 0, res.stderr)
-  assert.match(res.stdout, /❯ (\x1b\[[0-9;]*m)*Bring in your frontend/)
+  assert.match(res.stdout, /❯ (\x1b\[[0-9;]*m)*Set up identification in your frontend/)
   assert.match(res.stdout, /Installing Fingerprint in the frontend/)
   const useCaseLine = /setting up Fingerprint for: Account Takeover/
   assert.ok(bodies.some((b) => /Quick start step 1 — install Fingerprint in this frontend and send the event_id/.test(b) && useCaseLine.test(b)), 'the frontend step names the use case')

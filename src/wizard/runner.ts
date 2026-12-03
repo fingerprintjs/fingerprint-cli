@@ -181,7 +181,7 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
 
   while (outcome === 'completed') {
     const analysis = analyzeRepo(root)
-    // "Bring in your frontend" is for a backend-only repo, whose check has no event ID to verify
+    // The frontend step is for a backend-only repo, whose check has no event ID to verify
     // yet; a repo with a frontend installs it as step 1 and an empty one has nothing to send to.
     if (analysis.frontend || !analysis.backend) done.add('frontend')
     if (analysis.backend && usesServerSdk(analysis.backend)) done.add('server')
@@ -307,7 +307,7 @@ const USE_CASE_AUDIT_STEP =
 type NextStep = 'frontend' | 'server' | 'use_case' | 'proxy' | 'more'
 const NEXT_STEPS: Record<NextStep, { name: string; step: string; activity: string }> = {
   frontend: {
-    name: 'Bring in your frontend: install Fingerprint there so it sends the event ID to this backend',
+    name: 'Set up identification in your frontend (the protection needs it to work)',
     activity: 'Installing Fingerprint in the frontend',
     step: 'Quick start step 1 — install Fingerprint in this frontend and send the event_id to the backend with every protected request (login, signup, checkout, ...): the backend already verifies events with the Server API',
   },
