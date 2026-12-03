@@ -225,7 +225,8 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
       const frontend = await askFrontendPath()
       if (frontend) {
         frontendRepo = frontend
-        outcome = await provisionAndApply(frontend, { yes: true, step: NEXT_STEPS.frontend.step, useCases: chosen })
+        // This backend goes along: the step sends the event ID to the route here that checks it.
+        outcome = await provisionAndApply(frontend, { yes: true, step: NEXT_STEPS.frontend.step, useCases: chosen, backend: root })
       }
       continue
     }
@@ -482,7 +483,7 @@ function sourceFiles(dir: string): string[] {
 // secret never reaches the agent; see provision.ts.)
 async function provisionAndApply(
   root: string,
-  opts: { yes?: boolean; step?: string; useCases?: UseCase[]; frontend?: string }
+  opts: { yes?: boolean; step?: string; useCases?: UseCase[]; frontend?: string; backend?: string }
 ): Promise<IntegrateOutcome> {
   await provisionEnv(root)
   return applyIntegration(root, opts)
@@ -499,10 +500,10 @@ async function provisionEnv(root: string): Promise<void> {
 // Offer to apply the integration for the repo at `root` (after env has been provisioned),
 // then run the agent, so the flow is continuous: set up env → "integrate this repo?" → apply.
 // `step` names one checklist step for the agent to do; without it the agent's audit picks.
-// `frontend`: the already-installed frontend in another repo, which the agent may read and edit.
+// `frontend` / `backend`: the other half of the app in another repo, which the agent may read and edit.
 async function applyIntegration(
   root: string,
-  opts: { yes?: boolean; step?: string; subdomain?: string; useCases?: UseCase[]; frontend?: string } = {}
+  opts: { yes?: boolean; step?: string; subdomain?: string; useCases?: UseCase[]; frontend?: string; backend?: string } = {}
 ): Promise<IntegrateOutcome> {
   const analysis = analyzeRepo(root)
 
@@ -549,7 +550,7 @@ async function applyIntegration(
   // integration is being redone.
   if (opts.subdomain) log.step(`Updating your app to use ${opts.subdomain}`)
   else log.step(stepActivity(opts.step))
-  return runAgent(analysis, opts.step, opts.subdomain, inline, opts.useCases, opts.frontend)
+  return runAgent(analysis, opts.step, opts.subdomain, inline, opts.useCases, opts.frontend, opts.backend)
 }
 
 // The Get Started orchestrator skill. It audits the repo, reports the checklist, and dispatches to
@@ -563,7 +564,8 @@ export async function runAgent(
   subdomain?: string,
   inline?: InlineValues,
   chosen: UseCase[] = [],
-  frontend?: string
+  frontend?: string,
+  backend?: string
 ): Promise<IntegrateOutcome> {
   if (!analysis.skills.length) throw new Error('No matching skill to apply.')
 
@@ -583,13 +585,14 @@ export async function runAgent(
   // Outside the subdomain step, tell the agent about an endpoint the CLI already wrote: it cannot
   // read .env, and without this it audits step 3 as not done and asks the user to add the variable.
   const configured = analysis.frontend && !subdomain ? configuredEndpoint(analysis.frontend) : undefined
+  const otherRepo = frontend ?? backend
   const response = query({
-    prompt: buildGetStartedPrompt(analysis, step, subdomain, endpointVar, inline, configured, chosen, frontend),
+    prompt: buildGetStartedPrompt(analysis, step, subdomain, endpointVar, inline, configured, chosen, frontend, backend),
     options: {
       model: llm.model,
       env: llm.env,
       cwd: analysis.root,
-      ...(frontend ? { additionalDirectories: [frontend] } : {}),
+      ...(otherRepo ? { additionalDirectories: [otherRepo] } : {}),
       systemPrompt: SYSTEM_PROMPT,
       settingSources: ['project'], // discover .claude/skills/
       skills: ids, // load only the skills we installed, not any others already in the repo
@@ -707,7 +710,8 @@ function buildGetStartedPrompt(
   inline?: InlineValues,
   configured?: { envVar: string; envFile: string; endpoint: string },
   chosen: UseCase[] = [],
-  frontend?: string
+  frontend?: string,
+  backend?: string
 ): string {
   const publicVar = analysis.frontend ? conventionFor(analysis.frontend).publicVar : undefined
   return [
@@ -738,6 +742,15 @@ function buildGetStartedPrompt(
           `it (its skills are under ${frontend}/.claude/skills/). Check it as the orchestrator's step 2 says: the`,
           'form it wired sends its event_id to the route this step protects, and identifies on the action',
           'the use case names. Edit the frontend where it differs.',
+        ]
+      : []),
+    // The backend this frontend is being brought in for: its route and field are there to read.
+    ...(backend
+      ? [
+          `The backend is a separate repo at ${backend}, which already verifies events with the Server API; you can`,
+          `read and edit it (its skills are under ${backend}/.claude/skills/). Read it to find the route that checks`,
+          'the event_id and the field it reads it from, and send the event_id from here to that route in that',
+          'field, on the action the use case names. Edit the backend where it differs.',
         ]
       : []),
     // A static site has no env file to point at, so the values go in the prompt instead — telling

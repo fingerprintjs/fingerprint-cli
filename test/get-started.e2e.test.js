@@ -346,6 +346,8 @@ test('a backend-only repo is offered its frontend first, so the backend gets an 
   assert.match(res.stdout, /Installing Fingerprint in the frontend/)
   const useCaseLine = /setting up Fingerprint for: Account Takeover/
   assert.ok(bodies.some((b) => /Quick start step 1 — install Fingerprint in this frontend and send the event_id/.test(b) && useCaseLine.test(b)), 'the frontend step names the use case')
+  // The backend repo goes along, so the step reads the route and field it checks instead of guessing.
+  assert.ok(bodies.some((b) => /Quick start step 1 — install Fingerprint in this frontend/.test(b) && /The backend is a separate repo at /.test(b)), 'the frontend step is told where the backend is')
   assert.ok(readdirSync(join(frontend, '.claude', 'skills')).includes('fingerprint-device-account-binding'))
 })
 
