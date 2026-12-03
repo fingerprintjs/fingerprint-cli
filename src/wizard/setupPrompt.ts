@@ -37,12 +37,15 @@ export const setupPrompt = createPrompt(<T,>(config: Config<T>, done: (value: T[
 
   // No use case ticked by space yet: the highlighted entry is the one that counts.
   const following = !items.some((item) => isChoice(item) && item.value !== null && item.checked)
-  const isPicked = (item: Item<T>, i: number) => (following ? i === active : isChoice(item) && item.checked)
+  const isPicked = (i: number) => {
+    const item = items[i]
+    return following ? i === active : item !== undefined && isChoice(item) && item.checked
+  }
 
   useKeypress((key) => {
     if (isEnterKey(key)) {
-      const picked = items.filter((item, i): item is Exclude<Item<T>, Separator> => isChoice(item) && isPicked(item, i))
-      setItems(items.map((item, i) => (isChoice(item) ? { ...item, checked: isPicked(item, i) } : item)))
+      const picked = items.flatMap((item, i) => (isChoice(item) && isPicked(i) ? [item] : []))
+      setItems(items.map((item, i) => (isChoice(item) ? { ...item, checked: isPicked(i) } : item)))
       setStatus('done')
       done(picked.filter((i) => i.value !== null).map((i) => i.value as T))
     } else if (isUpKey(key) || isDownKey(key)) {
@@ -81,7 +84,7 @@ export const setupPrompt = createPrompt(<T,>(config: Config<T>, done: (value: T[
     renderItem({ item, index, isActive }) {
       if (Separator.isSeparator(item)) return ` ${item.separator}`
       if (isActive) description = item.description
-      const box = isPicked(item, index) ? styleText('green', figures.circleFilled) : figures.circle
+      const box = isPicked(index) ? styleText('green', figures.circleFilled) : figures.circle
       const line = `${isActive ? figures.pointer : ' '}${box} ${item.name}`
       return isActive ? theme.style.highlight(line) : line
     },
