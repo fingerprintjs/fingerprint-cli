@@ -541,6 +541,7 @@ for (const kind of ['empty directory', 'backend-only repo']) {
       respond: [
         { when: /Resume the custom subdomain setup/, send: 'y\n' },
         { when: DNS_MENU, send: '\n' },
+        // A backend-only repo is offered its frontend first: wrap up to "stop".
         { when: /No supported frontend detected here[\s\S]*What's next\?/, send: STOP },
       ],
     })
@@ -573,10 +574,10 @@ test('subdomain setup from the backend wizard menu does not run a second agent',
     env: { FINGERPRINT_SKILLS_DIR: makeSkillsDir(), FINGERPRINT_GATEWAY_URL: gateway.url },
     respond: [
       { when: /Integrate Fingerprint into this repo/, send: 'y\n' },
-      { when: /What's next\?/, send: `${DOWN}\n` },
+      { when: /What's next\?/, send: `${DOWN}${DOWN}\n` }, // [frontend, server-side verification, custom subdomain]
       { when: HOSTNAME_PROMPT, send: `${HOSTNAME}\n` },
       { when: DNS_MENU, send: '\n' },
-      { when: /No supported frontend detected here[\s\S]*What's next\?/, send: STOP },
+      { when: /No supported frontend detected here[\s\S]*What's next\?/, send: STOP }, // → stop
     ],
   })
   assert.equal(result.status, 0, result.stdout + result.stderr)

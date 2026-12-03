@@ -75,7 +75,7 @@ test('server-side verification in a single-manifest repo runs in place, without 
     respond: [
       { when: /Integrate Fingerprint into this repo \(fingerprint-react \+ fingerprint-node\)/, send: 'y\n' },
       { when: /What's next\?/, send: FIRST }, // server-side verification
-      { when: SECOND_MENU, send: STOP }, // [custom subdomain, MCP, stop] → stop
+      { when: SECOND_MENU, send: STOP }, // [custom subdomain, remaining steps, MCP, stop] → stop
     ],
   })
   const requests = gw.bodies().join('\n')
@@ -100,7 +100,7 @@ test('a Next.js app is its own backend, so the server step never asks where the 
     respond: [
       { when: /Integrate Fingerprint into this repo \(fingerprint-nextjs\)/, send: 'y\n' },
       { when: /What's next\?/, send: FIRST }, // server-side verification
-      { when: SECOND_MENU, send: STOP },
+      { when: SECOND_MENU, send: STOP }, // → stop
     ],
   })
   await gw.close()
@@ -131,6 +131,7 @@ for (const [shape, serverCode, offered] of [
       env: { FINGERPRINT_SKILLS_DIR: skillsDir, FINGERPRINT_GATEWAY_URL: gw.url },
       respond: [
         { when: /Integrate Fingerprint into this repo/, send: 'y\n' },
+        // Up wraps to "Stop here", whatever is offered before it.
         { when: /What's next\?/, send: STOP },
       ],
     })
