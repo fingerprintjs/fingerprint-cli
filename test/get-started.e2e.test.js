@@ -451,6 +451,38 @@ test('after a basic installation the menu offers a use case once the server step
   assert.doesNotMatch(afterAudit, /Set up for a specific use case/)
 })
 
+// Enter on a highlighted use case picks it: the other questions in the flow are single-select, and
+// a forgotten space must not quietly turn the pick into a basic installation.
+test('Enter on a use case with nothing ticked picks that use case', async () => {
+  const home = makeHome()
+  seedAuth(home, api.url)
+  const repo = makeRepo()
+  const skillsDir = makeSkillsDir()
+  addUseCaseSkill(skillsDir, 'fingerprint-protect-action', [])
+  addUseCaseSkill(skillsDir, ATO.id, ATO.useCases)
+  const gw = await startGateway(join(repo, 'web', 'fingerprint.js'), '// integration\n')
+
+  const res = await runCli(['integrate'], {
+    home,
+    cwd: repo,
+    env: { FINGERPRINT_SKILLS_DIR: skillsDir, FINGERPRINT_GATEWAY_URL: gw.url },
+    respond: [
+      { when: /How should Fingerprint be set up in this repo\?/, send: `${DOWN}\n` }, // down to Account Takeover, Enter, no space
+      { when: /Integrate Fingerprint into this repo/, send: 'y\n' },
+      { when: /What's next\?/, send: STOP },
+    ],
+  })
+  const requests = gw.bodies().join('\n')
+  await gw.close()
+
+  assert.equal(res.status, 0, res.stderr)
+  // The answered line (the question wraps at the terminal width, so match its tail).
+  assert.match(res.stdout, /several\) Account Takeover/)
+  assert.doesNotMatch(res.stdout, /Basic installation, Account Takeover/)
+  assert.match(requests, /setting up Fingerprint for: Account Takeover/)
+  assert.ok(readdirSync(join(repo, '.claude', 'skills')).includes('fingerprint-device-account-binding'))
+})
+
 test('a repo that already has Fingerprint applies the chosen use case to what is there before the menu', async () => {
   const home = makeHome()
   seedAuth(home, api.url)
