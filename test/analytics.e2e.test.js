@@ -59,7 +59,13 @@ test('an authenticated command reports which command ran', async () => {
   assert.deepEqual(names(api), ['cli_run_started', 'cli_command_run'])
   const run = first(api, 'cli_command_run')
   const { run_id, ...properties } = run.body.properties
-  assert.deepEqual(properties, { command: 'whoami', cli_flags: '', status: 'ok' })
+  assert.deepEqual(properties, {
+    command: 'whoami',
+    cli_flags: '',
+    status: 'ok',
+    os: process.platform,
+    node_version: process.versions.node.match(/^\d+\.\d+\.\d+/)[0],
+  })
   assert.match(run_id, /^[0-9a-f-]{36}$/)
   assert.equal(run.authorization, 'Bearer mgmt_key_1')
   assert.equal(run.userAgent, `fingerprint-cli/${VERSION}`)
