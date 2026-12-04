@@ -22,3 +22,16 @@ export function missingPackages(app: DetectedApp, packages: string[]): string[] 
     }
   })
 }
+
+// On Windows npm, pnpm and yarn are .cmd shims, which Node only starts through a shell: without one
+// the spawn fails ("spawn npm ENOENT") and the install never runs. The command goes in as a single
+// string because Node deprecates an args array next to a shell. Nothing here needs quoting: every
+// argument is a fixed subcommand, a flag, or a package spec that passed assertAllowedPackage.
+export function packageManagerSpawn(
+  bin: string,
+  args: string[],
+  platform: NodeJS.Platform = process.platform
+): [command: string, args: string[], options: { shell: boolean }] {
+  if (platform === 'win32') return [[bin, ...args].join(' '), [], { shell: true }]
+  return [bin, args, { shell: false }]
+}
