@@ -15,6 +15,7 @@ import { track } from './analytics/track.js'
 import { markFailure, runFailure } from './analytics/failure.js'
 import { CodedError, errorCode } from './errors.js'
 import { VERSION } from './version.js'
+import { useCasesById } from './wizard/skills.js'
 
 const program = new Command()
 program.name('fingerprint').description('Fingerprint CLI dashboard companion').version(VERSION)
@@ -25,6 +26,7 @@ program
   .option('-y, --yes', 'skip confirmation prompts')
   .option('--verbose', "show the agent's individual steps (file reads, edits, tool calls)")
   .option('--interactive', 'ask before each file edit and package install (default: apply automatically)')
+  .option('--use-case <ids>', 'set up for these use cases (comma-separated ids, e.g. account-takeover) instead of asking')
 
 // Seed the CI/headless session from global flags before any command runs.
 program.hook('preAction', () => {
@@ -95,10 +97,12 @@ program
   .option('--yes', 'skip the confirmation prompt')
   .option('--verbose', "show the agent's individual steps (file reads, edits, tool calls)")
   .option('--interactive', 'ask before each file edit and package install (default: apply automatically)')
+  .option('--use-case <ids>', 'set up for these use cases (comma-separated ids, e.g. account-takeover) instead of asking')
   .action((opts) => {
     if (opts.verbose) setVerbose(true)
     if (opts.interactive && !isCi()) setInteractive(true)
-    return integrateCommand({ path: opts.path, analyze: opts.analyze, yes: opts.yes, subdomain: opts.subdomain })
+    const useCases = useCasesFrom(opts.useCase ?? program.opts().useCase)
+    return integrateCommand({ path: opts.path, analyze: opts.analyze, yes: opts.yes, subdomain: opts.subdomain, useCases })
   })
 
 registerSubdomainsCommands(program)
@@ -115,6 +119,8 @@ async function defaultCommand(unknownCommand?: string) {
     reportUnknownCommand(unknownCommand)
     return
   }
+  // Before the welcome and sign-in, so a mistyped id fails without the user doing anything.
+  const useCases = useCasesFrom(program.opts().useCase)
 
   const auth = getAuthState()
   // A stored key isn't a live session, so check the token too: otherwise an expired login announces
@@ -155,13 +161,17 @@ async function defaultCommand(unknownCommand?: string) {
   if (!signedIn) {
     if (isCi()) throw new CodedError('not_authenticated', 'Not authenticated. Run `fingerprint login` first.')
     // A stored key means they have an account, so skip the login/signup question.
-    await (auth?.managementApiKey ? login() : startAuth())
+    await (auth?.managementApiKey ? login({ useCases }) : startAuth({ useCases }))
     return
   }
 
   // Authenticated (workspace already chosen in the browser) → integrate the repo in the current
   // directory (provisions keys + applies).
-  await integrateCommand({ chained: true })
+  await integrateCommand({ chained: true, useCases })
+}
+
+function useCasesFrom(flag?: string) {
+  return flag ? useCasesById(flag.split(',').map((id) => id.trim()).filter(Boolean)) : undefined
 }
 
 function commandPath(command: Command): string {
