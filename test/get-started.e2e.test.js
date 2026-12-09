@@ -280,7 +280,8 @@ test('--use-case answers the setup question, so a scripted run sets up that use 
   addUseCaseSkill(skillsDir, ATO.id, ATO.useCases)
   const gw = await startGateway(join(repo, 'web', 'fingerprint.js'), '// integration\n')
 
-  const res = await runCli(['integrate', '--yes', '--use-case', 'account-takeover'], {
+  // Case and repeats don't matter: an agent may copy the name as the page writes it.
+  const res = await runCli(['integrate', '--yes', '--use-case', 'Account-Takeover, account-takeover'], {
     home,
     cwd: repo,
     env: { FINGERPRINT_SKILLS_DIR: skillsDir, FINGERPRINT_GATEWAY_URL: gw.url },
@@ -296,7 +297,7 @@ test('--use-case answers the setup question, so a scripted run sets up that use 
   assert.ok(bodies.some((b) => /Quick start steps 1 and 2 together/.test(b) && useCaseLine.test(b)), 'the run does both steps for the use case')
 })
 
-test('an unknown --use-case fails before anything runs and lists the valid ids', async () => {
+test('an unknown --use-case fails before sign-in and lists the valid ids', async () => {
   const home = makeHome()
   const repo = makeRepo()
   const skillsDir = makeSkillsDir()
@@ -307,7 +308,21 @@ test('an unknown --use-case fails before anything runs and lists the valid ids',
 
   assert.equal(res.status, 1)
   assert.match(res.stderr, /Unknown use case "promo-abuse"\. Valid: account-takeover/)
-  assert.doesNotMatch(res.stdout, /Welcome to the Fingerprint CLI/)
+  assert.doesNotMatch(res.stdout, /Do you already have a Fingerprint account|Opening your browser/)
+})
+
+test('--use-case is refused where there is no setup question to answer', async () => {
+  const home = makeHome()
+  seedAuth(home, api.url)
+  const repo = makeRepo()
+
+  const keys = await runCli(['keys', 'public', '--use-case', 'account-takeover'], { home, cwd: repo })
+  assert.equal(keys.status, 1)
+  assert.match(keys.stderr, /--use-case only works with `fingerprint` and `fingerprint integrate`/)
+
+  const subdomain = await runCli(['integrate', '--subdomain', 'fp.example.com', '--use-case', 'account-takeover'], { home, cwd: repo })
+  assert.equal(subdomain.status, 1)
+  assert.match(subdomain.stderr, /--use-case and --subdomain can’t be combined/)
 })
 
 test('a frontend-only repo is asked about use cases up front and reminded that the backend completes it', async () => {
