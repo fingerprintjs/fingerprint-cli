@@ -1,5 +1,11 @@
 # fingerprint
 
+## 0.3.1
+
+### Patch Changes
+
+- Sign-in uses Fingerprint's first-party OAuth app, so the browser goes straight back to the CLI without an "unverified application" consent screen. ([de27625](https://github.com/fingerprintjs/fingerprint-cli/commit/de2762519617ff35903be1be1dddbbaff8834dea))
+
 ## 0.3.0
 
 ### Minor Changes

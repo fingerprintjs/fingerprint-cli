@@ -27,7 +27,7 @@ const ENVIRONMENTS: Record<Environment, EnvironmentUrls> = {
     managementApiUrl: 'https://management-api.fpjs.io',
     gatewayUrl: 'https://llm-gateway.fpjs.io',
     oauthIssuer: 'https://mcpauth.fingerprint.com',
-    oauthClientId: 'client_01KYHSG8DC4YHTJGWRADHBZ24D',
+    oauthClientId: 'client_01M9AF542MC8C7KD5KTK5PDFKB',
   },
   staging: {
     managementApiUrl: 'https://public-mgmtapi.fpjs.sh',
