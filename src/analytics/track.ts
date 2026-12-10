@@ -15,6 +15,10 @@ const ANONYMOUS_EVENTS = new Set(['cli_run_started', 'cli_command_run', 'cli_aut
 
 const runId = randomUUID()
 
+// Where the CLI ran, so a failure like "spawn npm ENOENT" can be tied to a platform. The Node
+// version is cut to major.minor.patch: a nightly's suffix is long enough to fail the API's check.
+const runtime = { os: process.platform, node_version: /^\d+\.\d+\.\d+/.exec(process.versions.node)?.[0] }
+
 // `logout` clears the credential before its own event is sent, so pin a snapshot first.
 let pinnedAuth: AuthState | null | undefined
 export function pinAuthForTracking(auth: AuthState | null): void {
@@ -70,7 +74,7 @@ export async function track(
       method: 'POST',
       body: JSON.stringify({
         event,
-        properties: { run_id: runId, cli_flags: cliFlags(), ...runProperties, ...properties },
+        properties: { run_id: runId, cli_flags: cliFlags(), ...runtime, ...runProperties, ...properties },
       }),
       signal: AbortSignal.timeout(final ? FINAL_TIMEOUT_MS : TIMEOUT_MS),
     })

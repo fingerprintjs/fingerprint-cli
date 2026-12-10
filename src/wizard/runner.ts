@@ -1,6 +1,6 @@
 import { confirm, input, select, Separator } from '@inquirer/prompts'
 import { setupPrompt } from './setupPrompt.js'
-import { execFileSync, spawn } from 'node:child_process'
+import { execSync, spawn } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { query, type CanUseTool, type HookCallbackMatcher } from '@anthropic-ai/claude-agent-sdk'
@@ -11,7 +11,7 @@ import { log } from './log.js'
 import { renderMarkdown } from '../utils/markdown.js'
 import { Spinner, activityFor } from './spinner.js'
 import { assertAllowedPackage, getStartedSkills, installSkills, packageName, skillMeta, SkillMeta, UseCase, useCases } from './skills.js'
-import { missingPackages } from './packages.js'
+import { missingPackages, packageManagerSpawn } from './packages.js'
 import { autoYes, isCi } from '../utils/ci.js'
 import { isVerbose } from '../utils/verbose.js'
 import { isInteractive } from '../utils/interactive.js'
@@ -918,7 +918,8 @@ function summarizeToolInput(_name: string, input: any): string {
 // retained text is what lets the caller classify the failure (stdio:'inherit' would discard it).
 function runPackageInstall(bin: string, args: string[], cwd: string): Promise<{ ok: boolean; output: string }> {
   return new Promise((resolve) => {
-    const child = spawn(bin, args, { cwd, stdio: ['inherit', 'pipe', 'pipe'] })
+    const [command, commandArgs, shell] = packageManagerSpawn(bin, args)
+    const child = spawn(command, commandArgs, { cwd, stdio: ['inherit', 'pipe', 'pipe'], ...shell })
     let output = ''
     child.stdout.on('data', (chunk: Buffer) => {
       output += chunk.toString()
@@ -940,7 +941,8 @@ function runPackageInstall(bin: string, args: string[], cwd: string): Promise<{ 
 // for its own vendor, not for arbitrary code. Older pnpm gets no flag and hits PNPM_BLOCKED_BUILDS.
 function pnpmAllowBuildFlags(cwd: string, pkgs: string[]): string[] {
   try {
-    const version = execFileSync('pnpm', ['--version'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10_000 })
+    // Through a shell, because on Windows pnpm is a .cmd shim that cannot be started directly.
+    const version = execSync('pnpm --version', { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10_000 })
     const [major, minor] = version.trim().split('.').map(Number)
     if (!(major > 10 || (major === 10 && minor >= 5))) return []
   } catch {
