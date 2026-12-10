@@ -175,6 +175,28 @@ the best thing to attach to a bug report.
 
 Run with `--verbose` to see the same detail live in your terminal.
 
+### `npx` is blocked in Windows PowerShell
+
+On Windows, PowerShell may refuse to run `npx` before the CLI starts:
+
+```
+npx : File C:\Program Files\nodejs\npx.ps1 cannot be loaded because running scripts is disabled on this system.
+```
+
+This is PowerShell's default execution policy blocking the `npx.ps1` script that ships with Node.js.
+It is not specific to Fingerprint. Any of these gets you past it:
+
+- Run `npx.cmd fingerprint` instead. This needs no change to your system.
+- Use Command Prompt (`cmd.exe`) instead of PowerShell.
+- Allow local scripts for your user, then run `npx fingerprint` again:
+
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+  ```
+
+  This changes a security setting for your Windows account. On a managed machine it may be controlled
+  by your organization.
+
 ## Telemetry
 
 The CLI reports which commands you run and which frameworks were detected, so we know which
