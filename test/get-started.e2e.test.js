@@ -271,6 +271,60 @@ test('choosing a use case installs its skills and tells the agent about it on ev
   assert.ok(bodies.some((b) => /next unfinished checklist step/.test(b) && useCaseLine.test(b)), 'a later step still names the use case')
 })
 
+test('--use-case answers the setup question, so a scripted run sets up that use case', async () => {
+  const home = makeHome()
+  seedAuth(home, api.url)
+  const repo = makeRepo()
+  const skillsDir = makeSkillsDir()
+  addUseCaseSkill(skillsDir, 'fingerprint-protect-action', [])
+  addUseCaseSkill(skillsDir, ATO.id, ATO.useCases)
+  const gw = await startGateway(join(repo, 'web', 'fingerprint.js'), '// integration\n')
+
+  // Case and repeats don't matter: an agent may copy the name as the page writes it.
+  const res = await runCli(['integrate', '--yes', '--use-case', 'Account-Takeover, account-takeover'], {
+    home,
+    cwd: repo,
+    env: { FINGERPRINT_SKILLS_DIR: skillsDir, FINGERPRINT_GATEWAY_URL: gw.url },
+  })
+  const bodies = gw.bodies()
+  await gw.close()
+
+  assert.equal(res.status, 0, res.stderr)
+  assert.doesNotMatch(res.stdout, /How should Fingerprint be set up in this repo\?/)
+  const installed = readdirSync(join(repo, '.claude', 'skills')).sort()
+  assert.deepEqual(installed, ['fingerprint-device-account-binding', 'fingerprint-get-started', 'fingerprint-node', 'fingerprint-protect-action', 'fingerprint-react'])
+  const useCaseLine = /setting up Fingerprint for: Account Takeover/
+  assert.ok(bodies.some((b) => /Quick start steps 1 and 2 together/.test(b) && useCaseLine.test(b)), 'the run does both steps for the use case')
+})
+
+test('an unknown --use-case fails before sign-in and lists the valid ids', async () => {
+  const home = makeHome()
+  const repo = makeRepo()
+  const skillsDir = makeSkillsDir()
+  addUseCaseSkill(skillsDir, ATO.id, ATO.useCases)
+
+  // Signed out on purpose: the bare command would otherwise go to sign-in first.
+  const res = await runCli(['--use-case', 'promo-abuse'], { home, cwd: repo, env: { FINGERPRINT_SKILLS_DIR: skillsDir } })
+
+  assert.equal(res.status, 1)
+  assert.match(res.stderr, /Unknown use case "promo-abuse"\. Valid: account-takeover/)
+  assert.doesNotMatch(res.stdout, /Do you already have a Fingerprint account|Opening your browser/)
+})
+
+test('--use-case is refused where there is no setup question to answer', async () => {
+  const home = makeHome()
+  seedAuth(home, api.url)
+  const repo = makeRepo()
+
+  const keys = await runCli(['keys', 'public', '--use-case', 'account-takeover'], { home, cwd: repo })
+  assert.equal(keys.status, 1)
+  assert.match(keys.stderr, /--use-case only works with `fingerprint` and `fingerprint integrate`/)
+
+  const subdomain = await runCli(['integrate', '--subdomain', 'fp.example.com', '--use-case', 'account-takeover'], { home, cwd: repo })
+  assert.equal(subdomain.status, 1)
+  assert.match(subdomain.stderr, /--use-case and --subdomain can’t be combined/)
+})
+
 test('a frontend-only repo is asked about use cases up front and reminded that the backend completes it', async () => {
   const home = makeHome()
   seedAuth(home, api.url)

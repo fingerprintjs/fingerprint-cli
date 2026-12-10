@@ -8,6 +8,7 @@ import { log } from '../wizard/log.js'
 import { integrateCommand } from './integrate.js'
 import { pinAuthForTracking, track } from '../analytics/track.js'
 import { CodedError } from '../errors.js'
+import type { UseCase } from '../wizard/skills.js'
 
 type Intent = 'login' | 'signup'
 
@@ -36,7 +37,7 @@ async function resolveIntent(intent?: Intent): Promise<{ intent: Intent; chosen:
 // `chain: false` authenticates only — skips the integrate step. The launcher uses it so logging in
 // to (say) generate a key doesn't drag the user into a full integration. `intent` forces the sign-in
 // or sign-up page; omit it to ask the user (same flow either way).
-async function authenticate(opts: { chain?: boolean; intent?: Intent } = {}) {
+async function authenticate(opts: { chain?: boolean; intent?: Intent; useCases?: UseCase[] } = {}) {
   const { intent, chosen } = await resolveIntent(opts.intent)
   // At the moment of the answer rather than after login returns. Waiting recorded the intent of
   // people who finished and nobody else, which hid the drop-off this event exists to measure: the
@@ -51,15 +52,15 @@ async function authenticate(opts: { chain?: boolean; intent?: Intent } = {}) {
     // Open the phase badge here, not before Sign in: signing in isn't integrating, and a failure
     // during login would otherwise print under an `integrate` heading it has nothing to do with.
     log.heading('integrate')
-    await integrateCommand({ skipHeading: true, chained: true })
+    await integrateCommand({ skipHeading: true, chained: true, useCases: opts.useCases })
   }
 }
 
 // `fingerprint login` / `fingerprint signup` force the page; the bare `fingerprint` entry uses
 // `startAuth`, which asks the user whether they have an account.
-export const login = (opts: { chain?: boolean } = {}) => authenticate({ ...opts, intent: 'login' })
+export const login = (opts: { chain?: boolean; useCases?: UseCase[] } = {}) => authenticate({ ...opts, intent: 'login' })
 export const signup = (opts: { chain?: boolean } = {}) => authenticate({ ...opts, intent: 'signup' })
-export const startAuth = (opts: { chain?: boolean } = {}) => authenticate(opts)
+export const startAuth = (opts: { chain?: boolean; useCases?: UseCase[] } = {}) => authenticate(opts)
 
 // Launcher helper: make sure we're authenticated before running a menu action, without chaining into
 // integrate.

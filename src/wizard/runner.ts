@@ -106,7 +106,10 @@ export type IntegrateOutcome = 'completed' | 'skipped' | 'waiting' | 'failed'
 // Shared by `integrate` and the onboarding chain. Runs in whatever repo it's pointed at; it never
 // assumes a particular layout. The CLI adds no closing guidance of its own — the Get Started skill
 // the agent follows already tells the user how to verify each step.
-export async function integrateProject(root: string, opts: { yes?: boolean; subdomain?: string } = {}): Promise<IntegrateOutcome> {
+export async function integrateProject(
+  root: string,
+  opts: { yes?: boolean; subdomain?: string; useCases?: UseCase[] } = {}
+): Promise<IntegrateOutcome> {
   let outcome: IntegrateOutcome
   // Steps the user has taken (or declined) this run, plus what the repo already shows. Once a step
   // is behind us it drops out of the menu.
@@ -139,11 +142,11 @@ export async function integrateProject(root: string, opts: { yes?: boolean; subd
     const progress = integrationProgress(root)
     // Asked up front even without a backend: the frontend install differs per use case (which
     // action to identify on, what to tag), though the protection itself lands in the backend.
-    if (!opts.yes && !autoYes()) {
-      chosen = await askUseCases()
-      if (chosen.length && !progress.analysis.backend) {
-        log.info('The protection for this use case lands in the backend: after this step, choose server-side verification and point at your backend to complete the setup.')
-      }
+    // `--use-case` answers the setup question; it still applies under --yes and --ci.
+    if (opts.useCases?.length) chosen = recordUseCases(opts.useCases)
+    else if (!opts.yes && !autoYes()) chosen = await askUseCases()
+    if (chosen.length && !progress.analysis.backend) {
+      log.info('The protection for this use case lands in the backend: after this step, choose server-side verification and point at your backend to complete the setup.')
     }
     // Step 1 is behind us when the frontend has the SDK, or when there is no frontend and the backend
     // already verifies events. A verified backend next to an untouched frontend still starts at step 1.
@@ -393,6 +396,10 @@ async function askUseCases(): Promise<UseCase[]> {
       ...all.filter((u) => u.group === group).map((u) => ({ name: u.title, value: u, description: u.summary })),
     ]),
   })
+  return recordUseCases(chosen)
+}
+
+function recordUseCases(chosen: UseCase[]): UseCase[] {
   recordWizardStep(chosen.length ? 'use_case' : 'basic')
   // Ids only — which use cases people pick decides which pattern skill gets attention next.
   if (chosen.length) addRunProperties({ use_cases: chosen.map((u) => u.id).join(',') })

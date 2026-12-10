@@ -15,6 +15,7 @@ import { track } from './analytics/track.js'
 import { markFailure, runFailure } from './analytics/failure.js'
 import { CodedError, errorCode } from './errors.js'
 import { VERSION } from './version.js'
+import { useCasesById } from './wizard/skills.js'
 
 const program = new Command()
 program.name('fingerprint').description('Fingerprint CLI dashboard companion').version(VERSION)
@@ -25,6 +26,7 @@ program
   .option('-y, --yes', 'skip confirmation prompts')
   .option('--verbose', "show the agent's individual steps (file reads, edits, tool calls)")
   .option('--interactive', 'ask before each file edit and package install (default: apply automatically)')
+  .option('--use-case <ids>', 'set up for these use cases (comma-separated ids, e.g. account-takeover) instead of asking')
 
 // Seed the CI/headless session from global flags before any command runs.
 program.hook('preAction', () => {
@@ -46,6 +48,10 @@ program.hook('preAction', async (_thisCommand, actionCommand) => {
   invokedCommand = actionCommand === program ? undefined : commandPath(actionCommand)
   ranUnknownCommand = actionCommand === program && Boolean(actionCommand.args[0])
   if (ranUnknownCommand) return
+  // A global option, so commander accepts it anywhere; only onboarding has a setup question to answer.
+  if (program.opts().useCase && actionCommand !== program && actionCommand.name() !== 'integrate') {
+    throw new CodedError('use_case_not_supported', '--use-case only works with `fingerprint` and `fingerprint integrate`.')
+  }
   // Before the action runs, so it lands whether or not the run ever reaches an account, and whether
   // or not it finishes. `cli_command_run` only reports runs that settle, which misses the person who
   // reads the prompt and closes the terminal.
@@ -95,10 +101,15 @@ program
   .option('--yes', 'skip the confirmation prompt')
   .option('--verbose', "show the agent's individual steps (file reads, edits, tool calls)")
   .option('--interactive', 'ask before each file edit and package install (default: apply automatically)')
+  .option('--use-case <ids>', 'set up for these use cases (comma-separated ids, e.g. account-takeover) instead of asking')
   .action((opts) => {
     if (opts.verbose) setVerbose(true)
     if (opts.interactive && !isCi()) setInteractive(true)
-    return integrateCommand({ path: opts.path, analyze: opts.analyze, yes: opts.yes, subdomain: opts.subdomain })
+    if (opts.subdomain && (opts.useCase ?? program.opts().useCase)) {
+      throw new CodedError('use_case_not_supported', '--use-case and --subdomain can’t be combined: --subdomain runs only the custom subdomain step.')
+    }
+    const useCases = useCasesFrom(opts.useCase ?? program.opts().useCase)
+    return integrateCommand({ path: opts.path, analyze: opts.analyze, yes: opts.yes, subdomain: opts.subdomain, useCases })
   })
 
 registerSubdomainsCommands(program)
@@ -115,7 +126,6 @@ async function defaultCommand(unknownCommand?: string) {
     reportUnknownCommand(unknownCommand)
     return
   }
-
   const auth = getAuthState()
   // A stored key isn't a live session, so check the token too: otherwise an expired login announces
   // "Signed in" a few lines above the sign-in-required failure it's about to hit.
@@ -152,16 +162,26 @@ async function defaultCommand(unknownCommand?: string) {
   }
   console.log()
 
+  // After the welcome, which shows while the skills are fetched, and before sign-in, so a mistyped
+  // id fails without the user doing anything.
+  const useCases = useCasesFrom(program.opts().useCase)
+
   if (!signedIn) {
     if (isCi()) throw new CodedError('not_authenticated', 'Not authenticated. Run `fingerprint login` first.')
     // A stored key means they have an account, so skip the login/signup question.
-    await (auth?.managementApiKey ? login() : startAuth())
+    await (auth?.managementApiKey ? login({ useCases }) : startAuth({ useCases }))
     return
   }
 
   // Authenticated (workspace already chosen in the browser) → integrate the repo in the current
   // directory (provisions keys + applies).
-  await integrateCommand({ chained: true })
+  await integrateCommand({ chained: true, useCases })
+}
+
+function useCasesFrom(flag?: string) {
+  if (!flag) return undefined
+  const ids = flag.split(',').map((id) => id.trim().toLowerCase()).filter(Boolean)
+  return useCasesById([...new Set(ids)])
 }
 
 function commandPath(command: Command): string {
