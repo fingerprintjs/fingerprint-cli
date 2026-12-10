@@ -1,5 +1,11 @@
 # fingerprint
 
+## 0.3.2
+
+### Patch Changes
+
+- `--use-case <ids>` (comma-separated, e.g. `account-takeover,coupon-abuse`) sets Fingerprint up for those use cases without the setup question, on `fingerprint` and `fingerprint integrate`, including `--yes` and `--ci` runs. Ids are case-insensitive; an unknown one fails before sign-in and lists the valid ones. Other commands, and `integrate --subdomain`, refuse the flag. ([e116c30](https://github.com/fingerprintjs/fingerprint-cli/commit/e116c3052656f8d09d4a1d0837f90f25eaf81b4a))
+
 ## 0.3.1
 
 ### Patch Changes
