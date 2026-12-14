@@ -79,7 +79,11 @@ export async function signInNow(expired: boolean): Promise<boolean> {
 // `keys` and `subdomains` send only the Management API key, which doesn't expire, so a spent access
 // token is no reason to sign in here. Integrate checks the session itself.
 export async function requireAuthOrSignIn() {
-  if (!getAuthState()?.managementApiKey) await signInNow(false)
+  if (!getAuthState()?.managementApiKey) {
+    // Say why a sign-in is starting; without it the account question appears out of nowhere.
+    if (!isCi()) console.log('You don’t seem to be signed in.')
+    await signInNow(false)
+  }
   return requireAuth()
 }
 
@@ -95,10 +99,7 @@ export function logout() {
 }
 
 export async function whoami() {
-  if (!getAuthState()?.managementApiKey) {
-    if (isCi()) throw new NotAuthenticatedError()
-    console.log('You don’t seem to be signed in.')
-  }
+  if (!getAuthState()?.managementApiKey && isCi()) throw new NotAuthenticatedError()
   const auth = await requireAuthOrSignIn()
   console.log(`${color.dim('subscription')}  ${color.bold(auth.workspaceId)}`)
   console.log(`${color.dim('region')}        ${color.bold(auth.region)}`)
