@@ -1,0 +1,27 @@
+---
+title: integrate in an empty directory explains there is nothing to integrate
+auth: live
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   (none — no package.json or python project found)
+│
+│ Frontend    not found
+│ Backend     not found
+│
+▲ No supported app to integrate
+│ No frontend or backend framework we can wire up was found in this repo.
+│
+│ Try:
+│   fingerprint integrate --path <dir>  point at an app directory
+│   fingerprint --help                  see available commands
+│
+│ Docs        https://docs.fingerprint.com
+└

@@ -1,0 +1,9 @@
+---
+title: subdomains list shows each hostname and its status
+auth: live
+subdomains: metrics.example.com=pending, app.example.com=active
+---
+$ fingerprint subdomains list
+ID        SUBDOMAIN            STATUS   CREATED
+certv2_1  metrics.example.com  pending  2026-09-15T12:00:00.000Z
+certv2_2  app.example.com      active   2026-09-15T12:00:00.000Z

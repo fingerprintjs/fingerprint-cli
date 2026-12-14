@@ -1,0 +1,6 @@
+---
+title: subdomains list with none set up
+auth: live
+---
+$ fingerprint subdomains list
+No custom subdomains found.

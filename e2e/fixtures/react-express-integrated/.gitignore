@@ -1,0 +1,3 @@
+# Added by fingerprint CLI — these files contain API keys
+/api/.env
+/web/.env

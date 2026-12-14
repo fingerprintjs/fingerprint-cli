@@ -1,0 +1,7 @@
+---
+title: --use-case on a command with no setup question is refused
+auth: live
+repo: stacks/react-vite
+---
+$ fingerprint keys public --use-case account-takeover  # exit 1
+--use-case only works with `fingerprint` and `fingerprint integrate`.

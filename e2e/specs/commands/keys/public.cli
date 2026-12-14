@@ -1,0 +1,6 @@
+---
+title: keys public prints the browser key
+auth: live
+---
+$ fingerprint keys public
+pub_123

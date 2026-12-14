@@ -1,0 +1,76 @@
+name: E2E live (staging, real agent)
+
+# The onboarding specs against real staging services and the real agent: minutes per stack, and
+# every run mints keys in the e2e workspace. So not on every commit:
+#   - nightly, against main
+#   - when a PR is ready to merge: add the `ready-to-merge` label, or (with a merge queue) queue it
+#   - on request, from the Actions tab
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+  merge_group:
+  pull_request:
+    types: [labeled]
+
+# One live run at a time, never cancelled half-way: the staging login is shared and its refresh
+# token changes each time it is used.
+concurrency:
+  group: e2e-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'ready-to-merge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # Holds FP_E2E_AUTH_JSON: the auth.json of the e2e staging account (`node e2e/e2e.mjs login`,
+    # then the contents of e2e/.home/.config/fingerprint/auth.json). Secrets of an environment are
+    # not given to pull requests from forks.
+    environment: staging-e2e
+    env:
+      STACKS_REPO: ${{ github.workspace }}/sample-stacks
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: fingerprintjs/sample-stacks
+          path: sample-stacks
+          token: ${{ secrets.SAMPLE_STACKS_TOKEN }}
+
+      - run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run build
+
+      - name: Restore the e2e staging login
+        env:
+          FP_E2E_AUTH_JSON: ${{ secrets.FP_E2E_AUTH_JSON }}
+        run: node e2e/e2e.mjs login
+
+      - run: node e2e/e2e.mjs doctor
+
+      - run: node e2e/e2e.mjs run --live --quiet specs/onboarding/stacks
+
+      # The run used the refresh token, so the stored login is now stale. Save the new one, or the
+      # next run cannot sign in. Needs E2E_SECRETS_TOKEN: a token allowed to write this
+      # environment's secrets (the default GITHUB_TOKEN cannot).
+      - name: Save the rotated login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.E2E_SECRETS_TOKEN }}
+        run: gh secret set FP_E2E_AUTH_JSON --env staging-e2e --repo "$GITHUB_REPOSITORY" < e2e/.home/.config/fingerprint/auth.json
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-live-runs
+          path: e2e/runs
+          if-no-files-found: ignore

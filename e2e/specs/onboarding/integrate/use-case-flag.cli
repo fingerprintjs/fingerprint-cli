@@ -1,0 +1,33 @@
+---
+title: integrate --yes --use-case sets up for that use case with no questions
+auth: live
+repo: stacks/react-vite
+agent-writes: src/fingerprint.js
+---
+$ fingerprint integrate --yes --use-case account-takeover
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  JavaScript · npm · react
+│
+│ Frontend    react (.)
+│ Backend     not found
+│
+│ Skills      fingerprint-react
+│ The protection for this use case lands in the backend: after this step, choose server-side verification and point at your backend to complete the setup.
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using existing Public API key.
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+│
+◇ Setting up Fingerprint
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.

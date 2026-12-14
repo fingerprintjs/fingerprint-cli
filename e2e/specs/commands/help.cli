@@ -1,0 +1,28 @@
+---
+title: --help lists every command
+---
+$ fingerprint --help
+Usage: fingerprint [options] [command] [command...]
+
+Fingerprint CLI dashboard companion
+
+Arguments:
+  command              command to run (omit to run the full onboarding)
+
+Options:
+  -V, --version        output the version number
+  --ci                 never prompt; auto-confirm non-destructive actions and fail fast on missing input
+  -y, --yes            skip confirmation prompts
+  --verbose            show the agent's individual steps (file reads, edits, tool calls)
+  --interactive        ask before each file edit and package install (default: apply automatically)
+  --use-case <ids>     set up for these use cases (comma-separated ids, e.g. account-takeover) instead of asking
+  -h, --help           display help for command
+
+Commands:
+  login                Log in through the browser
+  signup               Create a Fingerprint account through the browser
+  logout
+  whoami
+  keys [type]          Print an API key for the active workspace
+  integrate [options]  Analyze the current repo and apply the Fingerprint integration
+  subdomains           Manage custom subdomains for the active workspace

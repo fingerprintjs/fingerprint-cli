@@ -1,0 +1,8 @@
+---
+title: whoami shows the signed-in workspace
+auth: live
+---
+$ fingerprint whoami
+subscription  sub_1
+region        us
+email         e2e@example.com

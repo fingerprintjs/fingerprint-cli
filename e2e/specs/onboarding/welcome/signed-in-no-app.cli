@@ -1,0 +1,55 @@
+---
+title: bare fingerprint when signed in goes straight to integrate (nothing to integrate here)
+auth: live
+---
+$ fingerprint
+╭─                                                                                      ─╮
+   ███████╗██╗███╗   ██╗ ██████╗ ███████╗██████╗ ██████╗ ██████╗ ██╗███╗   ██╗████████╗
+   ██╔════╝██║████╗  ██║██╔════╝ ██╔════╝██╔══██╗██╔══██╗██╔══██╗██║████╗  ██║╚══██╔══╝
+   █████╗  ██║██╔██╗ ██║██║  ███╗█████╗  ██████╔╝██████╔╝██████╔╝██║██╔██╗ ██║   ██║
+   ██╔══╝  ██║██║╚██╗██║██║   ██║██╔══╝  ██╔══██╗██╔═══╝ ██╔══██╗██║██║╚██╗██║   ██║
+   ██║     ██║██║ ╚████║╚██████╔╝███████╗██║  ██║██║     ██║  ██║██║██║ ╚████║   ██║
+   ╚═╝     ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝   ╚═╝
+╰─{{}}─╯
+
+   Welcome to the Fingerprint CLI.
+
+   Fingerprint identifies returning browsers and devices with a stable
+   visitor ID. Smart Signals add device intelligence to help detect bots
+   and suspicious activity.
+
+   This CLI sets up Fingerprint end to end. It detects your stack, provisions
+   API keys, and writes the integration into your code.
+
+   Signed in · workspace sub_1
+
+   Commands
+     fingerprint             this guided setup, start to finish
+     fingerprint integrate   add Fingerprint to the repo in this directory
+     fingerprint keys        print a public or secret API key
+     fingerprint subdomains  manage custom subdomains for this workspace
+     fingerprint whoami      show the signed-in workspace
+     fingerprint --help      every command and flag
+
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   (none — no package.json or python project found)
+│
+│ Frontend    not found
+│ Backend     not found
+│
+▲ No supported app to integrate
+│ No frontend or backend framework we can wire up was found in this repo.
+│
+│ Try:
+│   fingerprint integrate --path <dir>  point at an app directory
+│   fingerprint --help                  see available commands
+│
+│ Docs        https://docs.fingerprint.com
+└

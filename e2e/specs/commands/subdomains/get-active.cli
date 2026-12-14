@@ -1,0 +1,27 @@
+---
+title: subdomains get on an active subdomain, by ID
+auth: live
+subdomains: metrics.example.com=pending, app.example.com=active
+---
+$ fingerprint subdomains get certv2_2
+Subdomain  app.example.com
+ID         certv2_2
+Status     active
+Created    2026-09-15T12:00:00.000Z
+Updated    2026-09-15T12:01:00.000Z
+
+DNS records
+  CNAME  validated
+    Host   _acme-challenge.app.example.com
+    Value  validation.fpjs.io
+  A  validated
+    Host   app.example.com
+    Value  1.2.3.4
+  A  validated
+    Host   app.example.com
+    Value  5.6.7.8
+  CAA  validated
+    Host   app.example.com
+    Value  0 issue "pki.goog"
+
+The subdomain is active. You can now configure your Fingerprint integration to use app.example.com.

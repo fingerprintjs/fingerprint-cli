@@ -1,0 +1,8 @@
+---
+title: integrate --use-case with an unknown id lists the valid ones
+auth: live
+repo: stacks/react-vite
+agent-writes: src/fingerprint.js
+---
+$ fingerprint integrate --use-case nope  # exit 1
+Unknown use case "nope". Valid: account-takeover, account-sharing, web-scraping, credential-stuffing

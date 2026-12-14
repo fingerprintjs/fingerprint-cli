@@ -2,3 +2,8 @@
 # has been published for at least this many minutes. A freshly published malicious version is
 # usually caught and unpublished within hours, so a cooldown sharply cuts the window of exposure.
 minimumReleaseAge: 4320 # 3 days
+
+# Install scripts run only for packages listed here. node-pty (dev only, used by the e2e harness in
+# e2e/) compiles its native terminal binding on Linux; macOS and Windows use its prebuilt binaries.
+allowBuilds:
+  node-pty: true

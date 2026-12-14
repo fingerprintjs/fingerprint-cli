@@ -1,0 +1,27 @@
+---
+title: subdomains get on a subdomain whose setup failed
+auth: live
+subdomains: metrics.example.com=failed
+---
+$ fingerprint subdomains get metrics.example.com
+Subdomain  metrics.example.com
+ID         certv2_1
+Status     failed
+Created    2026-09-15T12:00:00.000Z
+Updated    2026-09-15T12:01:00.000Z
+
+DNS records
+  CNAME  failed
+    Host   _acme-challenge.metrics.example.com
+    Value  validation.fpjs.io
+  A  failed
+    Host   metrics.example.com
+    Value  1.2.3.4
+  A  failed
+    Host   metrics.example.com
+    Value  5.6.7.8
+  CAA  failed
+    Host   metrics.example.com
+    Value  0 issue "pki.goog"
+
+Subdomain setup failed. Contact Fingerprint support before retrying.

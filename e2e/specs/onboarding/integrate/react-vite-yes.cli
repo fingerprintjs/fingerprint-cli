@@ -1,0 +1,32 @@
+---
+title: integrate --yes applies one step with no questions
+auth: live
+repo: stacks/react-vite
+agent-writes: src/fingerprint.js
+---
+$ fingerprint integrate --yes
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  JavaScript · npm · react
+│
+│ Frontend    react (.)
+│ Backend     not found
+│
+│ Skills      fingerprint-react
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using existing Public API key.
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+│
+◇ Setting up Fingerprint
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.

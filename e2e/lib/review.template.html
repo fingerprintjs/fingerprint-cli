@@ -1,0 +1,134 @@
+<title>CLI Change Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--fg:#1c1b19;--muted:#6b6862;--line:#e3e0d9;--accent:#e5622e;--ok:#1f7a4d;--warn:#9a6700;--warn-bg:#fff4d6;--term:#1d2026;--term-fg:#d7dae0;--term-dim:#7f8591;--term-line:#2c313a;--del:#4a1f22;--del-fg:#ffc9c4;--add:#173b27;--add-fg:#b9f0cc;--gap:#262a31;--key:#2f3541;--you:#89b4fa}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141518;--panel:#1b1d21;--fg:#ecebe8;--muted:#9a978f;--line:#2c2e33;--accent:#f0794a;--ok:#5fc48f;--warn:#e3b341;--warn-bg:#33290f;--term:#0f1114;--term-fg:#d7dae0;--term-dim:#7f8591;--term-line:#24272d;--del:#4a1f22;--del-fg:#ffc9c4;--add:#173b27;--add-fg:#b9f0cc;--gap:#1a1d22;--key:#2f3541;--you:#89b4fa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141518;--panel:#1b1d21;--fg:#ecebe8;--muted:#9a978f;--line:#2c2e33;--accent:#f0794a;--ok:#5fc48f;--warn:#e3b341;--warn-bg:#33290f;--term:#0f1114;--term-fg:#d7dae0;--term-dim:#7f8591;--term-line:#24272d;--del:#4a1f22;--del-fg:#ffc9c4;--add:#173b27;--add-fg:#b9f0cc;--gap:#1a1d22;--key:#2f3541;--you:#89b4fa;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding-block:22px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:23px;font-weight:600;margin:2px 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13.5px}
+.sub code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12.5px}
+.verdict{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:150px;flex:1 1 150px}
+.stat .n{font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat.hot .n{color:var(--accent)}
+h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+.flow{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.flow h3{font-size:17px;font-weight:600;margin:0;text-wrap:balance}
+.flow .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0 12px;color:var(--muted);font-size:13px}
+.badge{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.badge.warn{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.badge.ok{color:var(--ok)}
+.sbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pane{background:var(--term);border:1px solid var(--term-line);border-radius:9px;overflow:hidden;min-width:0}
+.pane .cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px;border-bottom:1px solid var(--term-line);color:var(--term-dim)}
+.pane .cap b{color:#fff;font-weight:600}
+.pane .scroll{overflow-x:auto;padding:8px 0}
+.l{font:12.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:var(--term-fg);padding:0 14px;min-height:1.6em;min-width:max-content}
+.l.del{background:var(--del);color:var(--del-fg)}
+.l.add{background:var(--add);color:var(--add-fg)}
+.l.none{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--gap) 6px 12px)}
+.l.cmd{color:#fff;font-weight:600}
+.l.keys{color:var(--you)}
+.l.skip{color:var(--term-dim);font-family:Inter,system-ui,sans-serif;font-size:12px;text-align:center;border-block:1px dashed var(--term-line);margin:4px 0;cursor:pointer;min-width:0}
+.l mark{background:#ffffff2e;color:inherit;border-radius:3px;padding:0 1px}
+button{font:inherit;font-size:13px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.files{display:flex;flex-wrap:wrap;gap:6px}
+.files span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.files span.un{border-style:dashed;color:var(--muted)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;font-weight:500}
+.same{columns:2 320px;column-gap:28px;margin:10px 0 4px;padding:0;list-style:none;font-size:13.5px}
+.same li{break-inside:avoid;padding:2px 0;color:var(--muted)}
+.same li::before{content:"✓ ";color:var(--ok)}
+.same .g{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.fine{font-size:13px;color:var(--muted);max-width:75ch;margin-top:8px}
+@media (max-width:760px){.sbs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <div class="eyebrow">CLI change review</div>
+  <h1 id="title"></h1>
+  <div class="sub" id="sub"></div>
+  <div class="verdict" id="verdict"></div>
+  <h2 id="h-changed"></h2>
+  <div id="changed"></div>
+  <h2>Files in this change</h2>
+  <div class="files" id="files"></div>
+  <p class="fine" id="filesnote"></p>
+  <h2>Flows that print exactly the same</h2>
+  <details><summary id="same-sum"></summary><ul class="same" id="same"></ul></details>
+  <p class="fine">Each flow is one spec replayed in a real terminal against a fake API, once on the base and once on the change. The comparison is between what the CLI printed each time, so it shows a difference even when the spec has not been updated yet. Flows nobody wrote a spec for are not here.</p>
+</div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent)
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e }
+const changed = D.flows.filter((f) => f.changed), same = D.flows.filter((f) => !f.changed)
+document.getElementById('title').textContent = D.title
+const sub = document.getElementById('sub'); sub.append('before ', el('code', '', D.base), ' · after ', el('code', '', D.head), ' · compared ' + D.date)
+const stat = (n, k, hot) => { const s = el('div', 'stat' + (hot ? ' hot' : '')); s.append(el('div', 'n', n), el('div', 'k', k)); return s }
+const needSpec = changed.filter((f) => !f.specHasNew).length
+document.getElementById('verdict').append(
+  stat(changed.length, changed.length === 1 ? 'flow shows something different' : 'flows show something different', changed.length > 0),
+  stat(same.length, 'flows print exactly the same'),
+  stat(needSpec, needSpec === 1 ? 'spec still describes the old screen' : 'specs still describe the old screen', false))
+document.getElementById('h-changed').textContent = changed.length ? 'What a user sees differently' : 'No flow shows anything different'
+// Highlight the part of a changed line that differs from its counterpart.
+function inline(text, other) {
+  const frag = document.createDocumentFragment()
+  if (other == null) { frag.append(text); return frag }
+  let a = 0; while (a < text.length && a < other.length && text[a] === other[a]) a++
+  let b = 0; while (b < text.length - a && b < other.length - a && text[text.length - 1 - b] === other[other.length - 1 - b]) b++
+  frag.append(text.slice(0, a), el('mark', '', text.slice(a, text.length - b)), text.slice(text.length - b)); return frag
+}
+function line(text, kind, other) {
+  if (text == null) return el('div', 'l none')
+  const d = el('div', 'l' + (kind ? ' ' + kind : '') + (text.startsWith('$ ') ? ' cmd' : text.startsWith('> ') ? ' keys' : ''))
+  d.append(kind ? inline(text, other) : text); return d
+}
+function panes(f, full) {
+  const CTX = 3, keep = new Set()
+  f.rows.forEach((r, i) => { if (r[2]) for (let k = i - CTX; k <= i + CTX; k++) keep.add(k) })
+  f.rows.forEach((r, i) => { if (r[0] && r[0].startsWith('$ ')) keep.add(i) })
+  const left = el('div', 'scroll'), right = el('div', 'scroll')
+  let i = 0
+  while (i < f.rows.length) {
+    if (full || keep.has(i)) { const r = f.rows[i]; left.append(line(r[0], r[2] && 'del', r[1])); right.append(line(r[1], r[2] && 'add', r[0])); i++; continue }
+    let j = i; while (j < f.rows.length && !keep.has(j)) j++
+    for (const side of [left, right]) side.append(el('div', 'l skip', (j - i) + ' identical line' + (j - i === 1 ? '' : 's')))
+    i = j
+  }
+  const wrap = el('div', 'sbs')
+  for (const [name, ref, body] of [['Before', D.base, left], ['After', D.head, right]]) {
+    const p = el('div', 'pane'), cap = el('div', 'cap'); cap.append(el('b', '', name), ' · ' + ref); p.append(cap, body); wrap.append(p)
+  }
+  // Scroll the two panes together.
+  let lock = false
+  for (const [a, b] of [[left, right], [right, left]]) a.addEventListener('scroll', () => { if (lock) return; lock = true; b.scrollLeft = a.scrollLeft; lock = false })
+  return wrap
+}
+const box = document.getElementById('changed')
+for (const f of changed) {
+  const card = el('div', 'flow'); card.append(el('h3', '', f.title))
+  const meta = el('div', 'meta'); const n = f.rows.filter((r) => r[2]).length
+  meta.append(el('span', 'mono', f.path), el('span', 'badge', n + ' line' + (n === 1 ? '' : 's') + ' differ'),
+    el('span', 'badge ' + (f.specHasNew ? 'ok' : 'warn'), f.specHasNew ? 'spec already describes the new screen' : 'spec still describes the old screen'))
+  const btn = el('button', '', 'Show whole screen'); let full = false; meta.append(btn)
+  let body = panes(f, false); card.append(meta, body)
+  btn.onclick = () => { full = !full; const next = panes(f, full); body.replaceWith(next); body = next; btn.textContent = full ? 'Show only what changed' : 'Show whole screen' }
+  box.append(card)
+}
+const files = document.getElementById('files'); const seen = D.files.filter((p) => p.startsWith('src/'))
+for (const p of D.files) files.append(el('span', p.startsWith('src/') ? '' : 'un', p))
+if (!D.files.length) files.append(el('span', 'un', 'not recorded'))
+const other = D.files.length - seen.length
+document.getElementById('filesnote').textContent = D.files.length ? seen.length + ' source file' + (seen.length === 1 ? '' : 's') + ' can change what the CLI prints' + (other ? '; the other ' + other + ' (dashed) ' + (other === 1 ? 'is' : 'are') + ' docs, release notes or tests and cannot show up in a flow.' : '.') : ''
+document.getElementById('same-sum').textContent = same.length + ' flows'
+const ul = document.getElementById('same')
+for (const f of same) { const li = el('li'); li.append(el('span', 'g', f.id.split('/').slice(0, -1).join('/') + ' · '), f.title); ul.append(li) }
+</script>

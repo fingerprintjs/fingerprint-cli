@@ -1,0 +1,87 @@
+---
+title: after the first step, connect Fingerprint to Claude Code (MCP)
+auth: live
+repo: stacks/react-vite
+agent-writes: src/fingerprint.js
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  JavaScript · npm · react
+│
+│ Frontend    react (.)
+│ Backend     not found
+│
+│ Skills      fingerprint-react
+? How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm)
+ ── Start here ──
+❯◉ Basic installation
+ ── Protect your users ──
+ ◯ Account Takeover
+ ◯ Credential Stuffing
+ ── Grow your revenue ──
+ ◯ Account Sharing
+ ── Protect your platform ──
+ ◯ Web Scraping
+
+Identification and server-side verification; use cases can be added later.
+↑↓ navigate • space select • ⏎ submit
+> <enter>
+✔ How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm) Basic installation
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using existing Public API key.
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+? Integrate Fingerprint into this repo (fingerprint-react)? (edits files) (Y/n)
+> <enter>
+✔ Integrate Fingerprint into this repo (fingerprint-react)? (edits files) Yes
+│
+◇ Setting up Fingerprint
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+❯ Set up server-side verification in your backend repo to protect your app with device-based signals
+  Protect against ad blockers with a custom subdomain
+  Connect Fingerprint to your coding agent (MCP)
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <down><down><enter>
+✔ What's next? Connect Fingerprint to your coding agent (MCP)
+│
+◇ Connect Fingerprint to your coding agent
+│ Found: Claude Code
+│
+? Add the Fingerprint MCP server to Claude Code? (user-level, only on this machine) (Y/n)
+> <enter>
+✔ Add the Fingerprint MCP server to Claude Code? (user-level, only on this machine) Yes
+✔ Added to Claude Code     (claude mcp add --scope user --transport http fingerprint https://mcp.fpjs.io/mcp)
+│
+│ The first time you use it, your agent opens the browser once to sign in to Fingerprint.
+│
+│ Try asking your agent:
+│   "Show my last 10 Fingerprint events and their Smart Signals"
+│   "Why was my latest visitor flagged?"
+│   "Is my custom subdomain active yet?"
+│
+│ Docs        https://docs.fingerprint.com/docs/mcp-server
+└
+? What's next?
+❯ Set up server-side verification in your backend repo to protect your app with device-based signals
+  Protect against ad blockers with a custom subdomain
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <down><down><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

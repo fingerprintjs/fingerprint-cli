@@ -1,0 +1,29 @@
+---
+title: subdomains get on a subdomain whose setup timed out
+auth: live
+subdomains: metrics.example.com=timed_out
+---
+$ fingerprint subdomains get metrics.example.com
+Subdomain  metrics.example.com
+ID         certv2_1
+Status     timed_out
+Created    2026-09-15T12:00:00.000Z
+Updated    2026-09-15T12:01:00.000Z
+
+DNS records
+  CNAME  pending_validation
+    Host   _acme-challenge.metrics.example.com
+    Value  validation.fpjs.io
+  A  pending_validation
+    Host   metrics.example.com
+    Value  1.2.3.4
+  A  pending_validation
+    Host   metrics.example.com
+    Value  5.6.7.8
+  CAA  pending_validation
+    Host   metrics.example.com
+    Value  0 issue "pki.goog"
+
+Setup timed out. To retry, delete this subdomain and create it again:
+  fingerprint subdomains delete metrics.example.com
+  fingerprint subdomains create metrics.example.com

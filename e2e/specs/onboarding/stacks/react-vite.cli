@@ -1,0 +1,47 @@
+---
+title: live · react-vite · first Get Started step with the real agent on staging
+mode: live
+repo: stacks/react-vite
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  JavaScript · npm · react
+│
+│ Frontend    react (.)
+│ Backend     not found
+│
+│ Skills      fingerprint-react
+│
+◇ Set up environment variables
+│ Workspace region: {{region}}
+│ {{public-key-source}}
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+? Integrate Fingerprint into this repo (fingerprint-react)? (edits files) (Y/n)
+> <enter>
+✔ Integrate Fingerprint into this repo (fingerprint-react)? (edits files) Yes
+│
+◇ Setting up Fingerprint
+…
+◇ Installing @fingerprint/react@latest in . (npm)
+…
+✔ Installed in .
+…
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+❯ Set up server-side verification to get more signals
+  Protect against ad blockers with a custom subdomain
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <up><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

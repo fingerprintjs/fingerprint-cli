@@ -46,6 +46,11 @@
     "prepare": "npm run build",
     "start": "node dist/index.js",
     "test": "npm run build && FINGERPRINT_ENV=test node --test",
+    "e2e": "node e2e/e2e.mjs",
+    "verify": "npm run build && node e2e/e2e.mjs doctor && node e2e/e2e.mjs run --quiet && node e2e/e2e.mjs coverage --open",
+    "verify:changed": "npm run build && node e2e/e2e.mjs run --quiet --changed",
+    "verify:review": "node e2e/review.mjs origin/main HEAD",
+    "verify:agentic": "npm run build && node e2e/e2e.mjs run --live --quiet specs/onboarding/stacks",
     "changeset:version": "changeset version",
     "changeset:publish": "changeset publish"
   },
@@ -62,6 +67,7 @@
     "@changesets/cli": "^2.31.0",
     "@fingerprintjs/changesets-changelog-format": "^0.2.0",
     "@types/node": "^24.9.1",
+    "node-pty": "1.1.0",
     "typescript": "^5.9.3"
   }
 }

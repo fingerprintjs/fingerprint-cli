@@ -1,0 +1,37 @@
+---
+title: live · fastapi · server-side verification in a Python backend
+mode: live
+repo: stacks/fastapi
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  {{stack}}
+│
+│ Frontend    not found
+│ Backend     fastapi (.)
+│
+│ Skills      fingerprint-python
+│
+◇ Set up environment variables
+…
+? Integrate Fingerprint into this repo (fingerprint-python)? (edits files) (Y/n)
+> <enter>
+✔ Integrate Fingerprint into this repo (fingerprint-python)? (edits files) Yes
+│
+◇ Setting up Fingerprint
+…
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+…
+↑↓ navigate • ⏎ select
+> <up><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

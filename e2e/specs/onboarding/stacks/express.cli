@@ -1,0 +1,47 @@
+---
+title: live · express · server-side verification in a backend-only repo
+mode: live
+repo: stacks/express
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  JavaScript · npm · express
+│
+│ Frontend    not found
+│ Backend     express (.)
+│
+│ Skills      fingerprint-node
+│
+◇ Set up environment variables
+│ Workspace region: {{region}}
+│ Using Server API key from login.
+✔ Wrote FINGERPRINT_SECRET_API_KEY, FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+▲ Make sure these backend(s) load .env (dotenv): .
+? Integrate Fingerprint into this repo (fingerprint-node)? (edits files) (Y/n)
+> <enter>
+✔ Integrate Fingerprint into this repo (fingerprint-node)? (edits files) Yes
+│
+◇ Setting up Fingerprint
+…
+◇ Installing @fingerprint/node-sdk@latest, dotenv@latest in . (npm)
+…
+✔ Installed in .
+…
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+❯ Protect against ad blockers with a custom subdomain
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <up><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

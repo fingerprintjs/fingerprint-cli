@@ -1,0 +1,31 @@
+---
+title: subdomains create registers the hostname and prints the DNS records to add
+auth: live
+---
+$ fingerprint subdomains create metrics.example.com
+Created custom subdomain.
+
+Subdomain  metrics.example.com
+ID         certv2_1
+Status     pending
+Created    2026-09-15T12:00:00.000Z
+Updated    2026-09-15T12:01:00.000Z
+
+DNS records
+  CNAME  pending_validation
+    Host   _acme-challenge.metrics.example.com
+    Value  validation.fpjs.io
+  A  pending_validation
+    Host   metrics.example.com
+    Value  1.2.3.4
+  A  pending_validation
+    Host   metrics.example.com
+    Value  5.6.7.8
+  CAA  pending_validation
+    Host   metrics.example.com
+    Value  0 issue "pki.goog"
+
+Setup is not complete. Add or correct the unvalidated DNS records above at your DNS provider.
+On Cloudflare, set the records to DNS only (proxying off) — proxied records do not validate.
+If you already added them, allow time for DNS propagation. Then run:
+  fingerprint subdomains verify metrics.example.com

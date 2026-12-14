@@ -1,0 +1,23 @@
+---
+title: keys when signed out says so; choosing to create an account signs up, then prints the key
+auth: none
+---
+$ fingerprint keys public
+? Do you already have a Fingerprint account?
+❯ Yes — log in
+  No — create one
+
+↑↓ navigate • ⏎ select
+> <down><enter>
+✔ Do you already have a Fingerprint account? No — create one
+
+◇ Sign up
+│ Opening your browser...
+│   If it doesn't open, visit:
+│   {{authorize-url}}
+│ If you’re already signed in on your browser, you’ll be asked to log into that workspace.
+│ Otherwise, check your inbox and click the confirmation link, then finish setup in the browser.
+│
+│ Waiting for you to finish in the browser. Please return here when you’re done...
+✔ Signed in workspace sub_1
+pub_123
