@@ -63,3 +63,13 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Verify before you finish
+
+The terminal specs in `e2e/specs/` are the design: each one is the exact session a user sees.
+
+- After any change to `src/`, run `pnpm verify`. It builds, replays every spec against fakes (no network, no login) and checks that nothing new is left without a spec. Do not call the work done while it fails.
+- `pnpm verify:changed` runs only the specs for the screens your change touches; use it while iterating.
+- If the output changed on purpose, change the spec in the same PR: edit the `.cli` file to what the user should see, then make the CLI match. Never edit a spec only to make it pass.
+- A new command, flag, question or error code needs a spec; `pnpm verify` fails until it has one.
+- `pnpm verify:agentic` runs the real agent on the sample apps against staging. It needs the e2e staging login and is for release PRs, not every change.

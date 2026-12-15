@@ -1,0 +1,65 @@
+---
+title: integrate with two use cases ticked sets up the frontend and backend for them
+auth: live
+repo: stacks/react-express
+agent-writes: web/src/fingerprint.js
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      monorepo · multiple apps
+│
+│ Apps found
+│   api  JavaScript · npm · express
+│   web  JavaScript · npm · react
+│
+│ Frontend    react (web)
+│ Backend     express (api)
+│
+│ Skills      fingerprint-react + fingerprint-node
+? How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm)
+ ── Start here ──
+❯◉ Basic installation
+ ── Protect your users ──
+ ◯ Account Takeover
+ ◯ Credential Stuffing
+ ── Grow your revenue ──
+ ◯ Account Sharing
+ ── Protect your platform ──
+ ◯ Web Scraping
+
+Identification and server-side verification; use cases can be added later.
+↑↓ navigate • space select • ⏎ submit
+> <down><space><down><space><enter>
+✔ How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm) Account Takeover, Credential Stuffing
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using existing Public API key.
+│ Using Server API key from login.
+✔ Wrote FINGERPRINT_SECRET_API_KEY, FINGERPRINT_REGION → api/.env
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → web/.env
+✔ Added to .gitignore: /api/.env, /web/.env
+▲ Make sure these backend(s) load .env (dotenv): api
+? Integrate Fingerprint into this repo (fingerprint-react + fingerprint-node)? (edits files) (Y/n)
+> <enter>
+✔ Integrate Fingerprint into this repo (fingerprint-react + fingerprint-node)? (edits files) Yes
+│
+◇ Setting up Fingerprint
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+❯ Protect against ad blockers with a custom subdomain
+  Continue with the remaining steps (rules, tagging, request filtering)
+  Connect Fingerprint to your coding agent (MCP)
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <down><down><down><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

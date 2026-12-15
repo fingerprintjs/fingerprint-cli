@@ -1,0 +1,13 @@
+---
+title: keys with no type asks which one
+auth: live
+---
+$ fingerprint keys
+? Which API key do you need?
+❯ Public — browser / JS Agent (client-side)
+  Secret — server-to-server verification
+
+↑↓ navigate • ⏎ select
+> <enter>
+✔ Which API key do you need? Public — browser / JS Agent (client-side)
+pub_123

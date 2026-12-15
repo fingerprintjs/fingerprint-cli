@@ -1,0 +1,5 @@
+---
+title: --version prints the package version
+---
+$ fingerprint --version
+{{version}}

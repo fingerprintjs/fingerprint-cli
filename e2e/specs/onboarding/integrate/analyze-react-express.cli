@@ -1,0 +1,21 @@
+---
+title: integrate --analyze reports the stack without signing in
+auth: none
+repo: stacks/react-express
+---
+$ fingerprint integrate --analyze
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      monorepo · multiple apps
+│
+│ Apps found
+│   api  JavaScript · npm · express
+│   web  JavaScript · npm · react
+│
+│ Frontend    react (web)
+│ Backend     express (api)
+│
+│ Skills      fingerprint-react + fingerprint-node

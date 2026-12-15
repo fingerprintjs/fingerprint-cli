@@ -1,0 +1,14 @@
+---
+title: subdomains delete asks first; no keeps it
+auth: live
+subdomains: metrics.example.com=pending, app.example.com=active
+---
+$ fingerprint subdomains delete metrics.example.com
+? Delete metrics.example.com (certv2_1) and revoke its certificate? (y/N)
+> n<enter>
+✔ Delete metrics.example.com (certv2_1) and revoke its certificate? No
+Deletion cancelled.
+$ fingerprint subdomains list
+ID        SUBDOMAIN            STATUS   CREATED
+certv2_1  metrics.example.com  pending  2026-09-15T12:00:00.000Z
+certv2_2  app.example.com      active   2026-09-15T12:00:00.000Z

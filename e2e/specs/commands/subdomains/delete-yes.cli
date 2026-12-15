@@ -1,0 +1,10 @@
+---
+title: subdomains delete --yes removes it without asking
+auth: live
+subdomains: metrics.example.com=pending, app.example.com=active
+---
+$ fingerprint subdomains delete metrics.example.com --yes
+Deleted metrics.example.com (certv2_1).
+$ fingerprint subdomains list
+ID        SUBDOMAIN        STATUS  CREATED
+certv2_2  app.example.com  active  2026-09-15T12:00:00.000Z

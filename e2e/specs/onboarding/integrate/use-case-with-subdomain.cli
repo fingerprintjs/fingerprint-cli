@@ -1,0 +1,7 @@
+---
+title: --use-case and --subdomain cannot be combined
+auth: live
+repo: stacks/react-vite
+---
+$ fingerprint integrate --subdomain metrics.example.com --use-case account-takeover  # exit 1
+--use-case and --subdomain can’t be combined: --subdomain runs only the custom subdomain step.

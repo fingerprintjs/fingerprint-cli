@@ -1,0 +1,7 @@
+---
+title: subdomains get on a hostname that is not registered
+auth: live
+subdomains: metrics.example.com=pending, app.example.com=active
+---
+$ fingerprint subdomains get nope.example.com  # exit 1
+No custom subdomain named nope.example.com in this workspace.

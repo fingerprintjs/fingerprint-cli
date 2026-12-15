@@ -45,3 +45,11 @@ Thumbs.db
 .fingerprint/
 
 
+
+# --- e2e harness (e2e/): its source lives in lib/ and coverage/, which the rules above would hide ---
+!e2e/lib/
+!e2e/coverage/
+# evidence of local runs, builds of other commits, and the staging login for live specs
+e2e/runs/
+e2e/.cli/
+e2e/.home/

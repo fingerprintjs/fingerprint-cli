@@ -1,0 +1,26 @@
+---
+title: logout drops the local credential, so whoami has to sign in again
+auth: live
+---
+$ fingerprint logout
+│ Logged out. (The CLI API key remains in your workspace — revoke it from the dashboard if needed.)
+$ fingerprint whoami
+You don’t seem to be signed in.
+? Do you already have a Fingerprint account?
+❯ Yes — log in
+  No — create one
+
+↑↓ navigate • ⏎ select
+> <enter>
+✔ Do you already have a Fingerprint account? Yes — log in
+
+◇ Sign in
+│ Opening your browser...
+│   If it doesn't open, visit:
+│   {{authorize-url}}
+│
+│ Waiting for you to finish in the browser. Please return here when you’re done...
+✔ Signed in workspace sub_1
+subscription  sub_1
+region        us
+email         e2e@example.com

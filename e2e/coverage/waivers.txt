@@ -1,0 +1,6 @@
+# Cells of the CLI surface that deliberately have no spec. One per line:
+#
+#   <cell id, exactly as `node e2e/e2e.mjs coverage` prints it; * stands for any run of characters> :: <why no spec is needed>
+#
+# A waiver is a design decision, so it carries its reason. `e2e coverage` fails on a waiver that
+# matches nothing (the cell is gone) or that a spec now reaches (the waiver is stale).

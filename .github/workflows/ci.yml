@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # So these jobs can be required checks when the repo uses a merge queue.
+  merge_group:
 
 jobs:
   test:
@@ -24,3 +26,48 @@ jobs:
 
       # Builds (tsc) then runs the node:test suite (smoke + e2e against the fake mgmt-api/gateway).
       - run: pnpm test
+
+  # The terminal specs in e2e/specs: each one is the session a user should see, replayed in a real
+  # pseudo-terminal against fakes (no network, no credentials). To change what the CLI shows, change
+  # the spec in the same PR. See e2e/README.md.
+  specs:
+    runs-on: ubuntu-latest
+    env:
+      STACKS_REPO: ${{ github.workspace }}/sample-stacks
+    steps:
+      - uses: actions/checkout@v4
+
+      # The sample apps the onboarding specs run in. The repo is private, so it is read with a token from the runner app.
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        id: stacks-token
+        with:
+          client-id: ${{ vars.RUNNER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RUNNER_APP_PRIVATE_KEY }}
+          owner: fingerprintjs
+          repositories: sample-stacks
+
+      - uses: actions/checkout@v4
+        with:
+          repository: fingerprintjs/sample-stacks
+          path: sample-stacks
+          token: ${{ steps.stacks-token.outputs.token }}
+
+      - run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Build, health check, every spec against the fakes, then the never-get-worse coverage gate.
+      - run: pnpm verify
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-runs
+          path: e2e/runs
+          if-no-files-found: ignore
+

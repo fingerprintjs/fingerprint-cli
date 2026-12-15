@@ -1,0 +1,80 @@
+# Cells of the CLI surface that had no spec when this file was last written. Written by
+# `node e2e/e2e.mjs coverage --update-baseline`; do not edit by hand. `e2e coverage` fails on an open cell
+# that is not listed here, so the list only ever gets shorter.
+auth fingerprint @expired
+auth fingerprint @expired-no-refresh
+auth fingerprint integrate @expired
+auth fingerprint keys @expired
+auth fingerprint keys @expired-no-refresh
+auth fingerprint login @expired-no-refresh
+auth fingerprint logout @expired
+auth fingerprint logout @expired-no-refresh
+auth fingerprint logout @none
+auth fingerprint signup @expired
+auth fingerprint signup @expired-no-refresh
+auth fingerprint signup @live
+auth fingerprint signup @none
+auth fingerprint subdomains connect @expired
+auth fingerprint subdomains connect @expired-no-refresh
+auth fingerprint subdomains connect @live
+auth fingerprint subdomains connect @none
+auth fingerprint subdomains create @expired
+auth fingerprint subdomains create @expired-no-refresh
+auth fingerprint subdomains create @none
+auth fingerprint subdomains delete @expired
+auth fingerprint subdomains delete @expired-no-refresh
+auth fingerprint subdomains delete @none
+auth fingerprint subdomains get @expired
+auth fingerprint subdomains get @expired-no-refresh
+auth fingerprint subdomains get @none
+auth fingerprint subdomains list @expired
+auth fingerprint subdomains list @expired-no-refresh
+auth fingerprint subdomains verify @expired
+auth fingerprint subdomains verify @expired-no-refresh
+auth fingerprint subdomains verify @none
+auth fingerprint whoami @expired
+auth fingerprint whoami @expired-no-refresh
+cmd fingerprint signup
+cmd fingerprint subdomains connect
+error agent_failed
+error gateway_unavailable
+error gateway_unreachable
+error install_failed
+error login_bad_metadata
+error login_bad_token
+error login_denied
+error login_exchange_failed
+error login_no_code
+error login_no_key
+error login_not_configured
+error login_port_unavailable
+error login_state_mismatch
+error login_timeout
+error login_unreachable
+error no_public_key
+error not_authenticated
+error session_expired
+error session_invalid
+error skills_fetch_failed
+error subdomain_failed
+error subdomain_not_authenticated
+error unknown_command
+flag fingerprint --ci
+flag fingerprint --interactive
+flag fingerprint --verbose
+flag fingerprint integrate --interactive
+flag fingerprint integrate --path
+flag fingerprint integrate --verbose
+flag fingerprint subdomains connect --json
+flag fingerprint subdomains connect --no-open
+flag fingerprint subdomains create --json
+flag fingerprint subdomains delete --json
+flag fingerprint subdomains verify --json
+prompt src/wizard/runner.ts Allow the wizard to ${verb} ${file ?? 'a file'}?
+prompt src/wizard/runner.ts Attempt an experimental, docs-based integration? (researches Fingerprint docs, then edits files)
+prompt src/wizard/runner.ts Install ${pkgs.join(', ')} in ${app.rel}? (${bin} ${sub})
+prompt src/wizard/subdomain-step.ts ${hostname} is waiting for its DNS records. What's next?
+prompt src/wizard/subdomain-step.ts Resume the custom subdomain setup for ${hostname}?
+prompt src/wizard/subdomain-step.ts Update your app to use ${hostname}?
+prompt src/wizard/subdomain-step.ts What subdomain would you like to use? (e.g., metrics.yourdomain.com)
+prompt src/wizard/subdomain-step.ts Your domain uses ${provider}. How would you like to add the DNS records?

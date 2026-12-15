@@ -1,0 +1,77 @@
+---
+title: fingerprint in a repo where install and server-side verification are already done says so and offers the remaining steps
+auth: live
+repo: fixtures/react-express-integrated
+agent-writes: web/src/rules.js
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      monorepo · multiple apps
+│
+│ Apps found
+│   api  JavaScript · express
+│   web  JavaScript · react
+│
+│ Frontend    react (web)
+│ Backend     express (api)
+│
+│ Skills      fingerprint-react + fingerprint-node
+? How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm)
+ ── Start here ──
+❯◉ Basic installation
+ ── Protect your users ──
+ ◯ Account Takeover
+ ◯ Credential Stuffing
+ ── Grow your revenue ──
+ ◯ Account Sharing
+ ── Protect your platform ──
+ ◯ Web Scraping
+
+Identification and server-side verification; use cases can be added later.
+↑↓ navigate • space select • ⏎ submit
+> <enter>
+✔ How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm) Basic installation
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using existing Public API key.
+│ Using Server API key from login.
+✔ Wrote FINGERPRINT_SECRET_API_KEY, FINGERPRINT_REGION → api/.env
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → web/.env
+▲ Make sure these backend(s) load .env (dotenv): api
+│
+◇ Get Started progress
+✔ Fingerprint is installed in web
+✔ Server-side verification is set up in api
+│ Remaining: a custom subdomain against ad blockers, then rules, tagging and request filtering.
+? What's next?
+❯ Set up for a specific use case (account takeover, coupon abuse, ...)
+  Protect against ad blockers with a custom subdomain
+  Continue with the remaining steps (rules, tagging, request filtering)
+  Connect Fingerprint to your coding agent (MCP)
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <down><down><enter>
+✔ What's next? Continue with the remaining steps (rules, tagging, request filtering)
+│
+◇ Continuing the integration checklist
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+❯ Set up for a specific use case (account takeover, coupon abuse, ...)
+  Protect against ad blockers with a custom subdomain
+  Continue with the remaining steps (rules, tagging, request filtering)
+  Connect Fingerprint to your coding agent (MCP)
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <down><down><down><down><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

@@ -1,0 +1,24 @@
+---
+title: subdomains alone shows your subdomains, then what you can do
+auth: live
+---
+$ fingerprint subdomains
+No custom subdomains found.
+
+Usage: fingerprint subdomains [options] [command]
+
+Manage custom subdomains for the active workspace
+
+Options:
+  -h, --help                          display help for command
+
+Commands:
+  create [options] <hostname>         Register a custom subdomain
+  list [options]                      List custom subdomains
+  get [options] <id-or-hostname>      Get a custom subdomain
+  verify [options] <id-or-hostname>   Check the DNS and certificate status of a custom subdomain
+  connect [options] <id-or-hostname>  Add the DNS records through your DNS provider (Domain Connect), then verify
+  delete [options] <id-or-hostname>   Delete a custom subdomain and revoke its certificate
+
+Example:
+  fingerprint subdomains verify metrics.example.com

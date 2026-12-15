@@ -1,0 +1,104 @@
+---
+title: integrate a frontend, then server-side verification in a separate backend repo
+auth: live
+repo: stacks/react-vite
+backend: stacks/express
+agent-writes: src/fingerprint.js, $BACKEND/verify.mjs
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  JavaScript · npm · react
+│
+│ Frontend    react (.)
+│ Backend     not found
+│
+│ Skills      fingerprint-react
+? How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm)
+ ── Start here ──
+❯◉ Basic installation
+ ── Protect your users ──
+ ◯ Account Takeover
+ ◯ Credential Stuffing
+ ── Grow your revenue ──
+ ◯ Account Sharing
+ ── Protect your platform ──
+ ◯ Web Scraping
+
+Identification and server-side verification; use cases can be added later.
+↑↓ navigate • space select • ⏎ submit
+> <enter>
+✔ How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm) Basic installation
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using existing Public API key.
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+? Integrate Fingerprint into this repo (fingerprint-react)? (edits files) (Y/n)
+> <enter>
+✔ Integrate Fingerprint into this repo (fingerprint-react)? (edits files) Yes
+│
+◇ Setting up Fingerprint
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+❯ Set up server-side verification in your backend repo to protect your app with device-based signals
+  Protect against ad blockers with a custom subdomain
+  Connect Fingerprint to your coding agent (MCP)
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <enter>
+✔ What's next? Set up server-side verification in your backend repo to protect your app with device-based signals
+? Server-side verification needs a backend. Path to your backend repo (Enter to skip):
+> ../backend<enter>
+✔ Server-side verification needs a backend. Path to your backend repo (Enter to skip): ../backend
+? How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm)
+ ── Start here ──
+❯◉ Basic installation
+ ── Protect your users ──
+ ◯ Account Takeover
+ ◯ Credential Stuffing
+ ── Grow your revenue ──
+ ◯ Account Sharing
+ ── Protect your platform ──
+ ◯ Web Scraping
+
+Identification and server-side verification; use cases can be added later.
+↑↓ navigate • space select • ⏎ submit
+> <enter>
+✔ How should Fingerprint be set up in this repo? (space to tick one or more, Enter to confirm) Basic installation
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using Server API key from login.
+✔ Wrote FINGERPRINT_SECRET_API_KEY, FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+▲ Make sure these backend(s) load .env (dotenv): .
+│
+◇ Setting up server-side verification
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+❯ Set up for a specific use case (account takeover, coupon abuse, ...)
+  Protect against ad blockers with a custom subdomain
+  Continue with the remaining steps (rules, tagging, request filtering)
+  Connect Fingerprint to your coding agent (MCP)
+  Stop here for now (run fingerprint again to continue later)
+
+↑↓ navigate • ⏎ select
+> <down><down><down><down><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

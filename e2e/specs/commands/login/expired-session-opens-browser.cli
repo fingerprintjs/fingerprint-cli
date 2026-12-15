@@ -1,0 +1,35 @@
+---
+title: login with an expired session opens the browser, even when it could refresh
+auth: expired
+---
+$ fingerprint login
+
+◇ Sign in
+│ Opening your browser...
+│   If it doesn't open, visit:
+│   {{authorize-url}}
+│
+│ Waiting for you to finish in the browser. Please return here when you’re done...
+✔ Signed in workspace sub_1
+│
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   (none — no package.json or python project found)
+│
+│ Frontend    not found
+│ Backend     not found
+│
+▲ No supported app to integrate
+│ No frontend or backend framework we can wire up was found in this repo.
+│
+│ Try:
+│   fingerprint integrate --path <dir>  point at an app directory
+│   fingerprint --help                  see available commands
+│
+│ Docs        https://docs.fingerprint.com
+└

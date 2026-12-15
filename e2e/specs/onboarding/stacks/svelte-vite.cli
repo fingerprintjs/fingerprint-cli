@@ -1,0 +1,37 @@
+---
+title: live · svelte-vite · first Get Started step with the real agent on staging
+mode: live
+repo: stacks/svelte-vite
+---
+$ fingerprint integrate
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  {{stack}}
+│
+│ Frontend    svelte (.)
+│ Backend     {{backend}}
+│
+│ Skills      fingerprint-svelte
+│
+◇ Set up environment variables
+…
+? Integrate Fingerprint into this repo (fingerprint-svelte)? (edits files) (Y/n)
+> <enter>
+✔ Integrate Fingerprint into this repo (fingerprint-svelte)? (edits files) Yes
+│
+◇ Setting up Fingerprint
+…
+✔ Agent finished applying the integration.
+│
+│ Test this step now — start your dev server and check the result described above — then choose what to do next.
+? What's next?
+…
+↑↓ navigate • ⏎ select
+> <up><enter>
+✔ What's next? Stop here for now (run fingerprint again to continue later)

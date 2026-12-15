@@ -1,0 +1,61 @@
+---
+title: bare fingerprint --yes --use-case sets up for that use case with no questions
+auth: live
+repo: stacks/react-vite
+agent-writes: src/fingerprint.js
+---
+$ fingerprint --yes --use-case credential-stuffing
+╭─                                                                                      ─╮
+   ███████╗██╗███╗   ██╗ ██████╗ ███████╗██████╗ ██████╗ ██████╗ ██╗███╗   ██╗████████╗
+   ██╔════╝██║████╗  ██║██╔════╝ ██╔════╝██╔══██╗██╔══██╗██╔══██╗██║████╗  ██║╚══██╔══╝
+   █████╗  ██║██╔██╗ ██║██║  ███╗█████╗  ██████╔╝██████╔╝██████╔╝██║██╔██╗ ██║   ██║
+   ██╔══╝  ██║██║╚██╗██║██║   ██║██╔══╝  ██╔══██╗██╔═══╝ ██╔══██╗██║██║╚██╗██║   ██║
+   ██║     ██║██║ ╚████║╚██████╔╝███████╗██║  ██║██║     ██║  ██║██║██║ ╚████║   ██║
+   ╚═╝     ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝   ╚═╝
+╰─                                                                               v0.3.2 ─╯
+
+   Welcome to the Fingerprint CLI.
+
+   Fingerprint identifies returning browsers and devices with a stable
+   visitor ID. Smart Signals add device intelligence to help detect bots
+   and suspicious activity.
+
+   This CLI sets up Fingerprint end to end. It detects your stack, provisions
+   API keys, and writes the integration into your code.
+
+   Signed in · workspace sub_1
+
+   Commands
+     fingerprint             this guided setup, start to finish
+     fingerprint integrate   add Fingerprint to the repo in this directory
+     fingerprint keys        print a public or secret API key
+     fingerprint subdomains  manage custom subdomains for this workspace
+     fingerprint whoami      show the signed-in workspace
+     fingerprint --help      every command and flag
+
+
+ integrate
+│
+◇ Analyzing project
+│ Repository  $REPO
+│ Layout      single app
+│
+│ Apps found
+│   repo  JavaScript · npm · react
+│
+│ Frontend    react (.)
+│ Backend     not found
+│
+│ Skills      fingerprint-react
+│ The protection for this use case lands in the backend: after this step, choose server-side verification and point at your backend to complete the setup.
+│
+◇ Set up environment variables
+│ Workspace region: us
+│ Using existing Public API key.
+✔ Wrote VITE_FINGERPRINT_PUBLIC_API_KEY, VITE_FINGERPRINT_REGION → .env
+✔ Added to .gitignore: /.env
+│
+◇ Setting up Fingerprint
+
+│ Integrated Fingerprint (mocked agent).
+✔ Agent finished applying the integration.

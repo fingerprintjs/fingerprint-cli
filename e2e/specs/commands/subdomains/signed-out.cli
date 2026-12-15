@@ -1,0 +1,21 @@
+---
+title: subdomains list when signed out says so, signs in, then lists
+auth: none
+---
+$ fingerprint subdomains list
+? Do you already have a Fingerprint account?
+❯ Yes — log in
+  No — create one
+
+↑↓ navigate • ⏎ select
+> <enter>
+✔ Do you already have a Fingerprint account? Yes — log in
+
+◇ Sign in
+│ Opening your browser...
+│   If it doesn't open, visit:
+│   {{authorize-url}}
+│
+│ Waiting for you to finish in the browser. Please return here when you’re done...
+✔ Signed in workspace sub_1
+No custom subdomains found.
