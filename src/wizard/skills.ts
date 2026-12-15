@@ -112,6 +112,16 @@ export function useCases(): UseCase[] {
   })
 }
 
+// The use cases `--use-case` names, in the order given; an unknown id fails with the valid ones.
+export function useCasesById(ids: string[]): UseCase[] {
+  const all = useCases()
+  const unknown = ids.filter((id) => !all.some((u) => u.id === id))
+  if (unknown.length) {
+    throw new CodedError('unknown_use_case', `Unknown use case "${unknown.join('", "')}". Valid: ${all.map((u) => u.id).join(', ')}`)
+  }
+  return ids.map((id) => all.find((u) => u.id === id)!)
+}
+
 // The skills repo is an external supply chain, and its `packages` are handed to a host-side
 // `npm`/`pip install` — where a postinstall script runs arbitrary code. So never install an
 // arbitrary name from a skill: allow only Fingerprint's own scoped packages plus a fixed set of

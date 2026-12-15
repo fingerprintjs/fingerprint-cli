@@ -113,6 +113,7 @@ later to check for activation. Only configure your integration to use the subdom
 - `--path <dir>` — the repo to work on (default: the current directory)
 - `--analyze` — report the detected stack and stop, without changing anything
 - `--subdomain <fqdn>` — go straight to the custom subdomain step for that hostname, to start it or pick it up where it stopped
+- `--use-case <ids>` — set up for these use cases instead of asking, e.g. `--use-case account-takeover,coupon-abuse`; also works on the bare `fingerprint`
 
 And these work everywhere:
 
