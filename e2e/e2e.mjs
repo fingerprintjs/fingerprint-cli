@@ -13,7 +13,7 @@
 //   e2e surface [--json]                            everything a user can meet, read from the CLI: commands, flags, prompts, error codes
 //   e2e coverage [--json] [--open]                  which of those the specs reach; exit 1 while a cell has neither a spec nor a waiver
 //   e2e doctor                                      read-only: is this setup worth driving?
-import { execSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parse, serialize, ELLIPSIS } from './lib/spec.mjs'
@@ -225,7 +225,8 @@ function selectSpecs(files) {
   }
   if (flags.changed) {
     const ref = flags.changed === true ? 'main' : flags.changed
-    const changed = execSync(`git diff --name-only ${ref} -- src; git ls-files --others --exclude-standard src`, { cwd: CLI_REPO, encoding: 'utf8' })
+    const git = (...args) => execFileSync('git', args, { cwd: CLI_REPO, encoding: 'utf8' })
+    const changed = (git('diff', '--name-only', ref, '--', 'src') + git('ls-files', '--others', '--exclude-standard', 'src'))
       .split('\n').map((s) => s.trim()).filter(Boolean)
     const hit = nodesForFiles(changed)
     if (hit.all) {

@@ -56,7 +56,8 @@ export function prepareRepo(source, dest) {
   mkdirSync(dest, { recursive: true })
   if (source?.startsWith('stacks/')) {
     const depth = source.split('/').length
-    execFileSync('sh', ['-c', `git -C "${STACKS_REPO}" archive HEAD "${source}" | tar -x -C "${dest}" --strip-components=${depth}`])
+    const archive = execFileSync('git', ['-C', STACKS_REPO, 'archive', 'HEAD', '--', source], { maxBuffer: 256 * 1024 * 1024 })
+    execFileSync('tar', ['-x', '-C', dest, `--strip-components=${depth}`], { input: archive })
   } else if (source) {
     cpSync(join(ROOT, source), dest, { recursive: true })
   }
